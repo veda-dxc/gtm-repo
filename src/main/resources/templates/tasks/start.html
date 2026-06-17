@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Start Task - Research Brief</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f5f7fb; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .main-content { margin-left: 260px; padding: 28px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,0.08); }
+        .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 10px; }
+    </style>
+</head>
+<body>
+<div th:replace="~{layout/sidebar :: sidebar}"></div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0"><i class="fas fa-briefcase me-2 text-primary"></i>Pharma Prospect Research Brief</h3>
+        <span id="taskStatusBadge" class="badge bg-success ms-2" style="display:none;"></span>
+        <button id="completeBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmCompleteModal" th:disabled="${!editable}">
+            <i class="fas fa-check-circle me-2"></i>Complete Task
+        </button>
+    </div>
+
+    <div class="card p-3">
+        <input type="hidden" id="taskId" th:value="${taskId}">
+        <input type="hidden" id="canEdit" th:value="${editable}">
+        <form id="briefForm">
+            <div class="section-title">1. Core Profile</div>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label class="form-label">Company Name *</label>
+                    <input id="companyName" class="form-control" required th:value="${lastEntry != null ? lastEntry.companyName : ''}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Company Size/Type *</label>
+                    <select id="companySize" class="form-control" required>
+                        <option value="">--Select--</option>
+                        <option value="Small">Small</option>
+                        <option value="Micro">Micro</option>
+                        <option value="Medium">Medium</option>
+                        <option value="MNC">MNC</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Therapeutic Areas *</label>
+                    <select id="therapeuticAreas" class="form-control" required>
+                        <option value="">--Select--</option>
+                        <option value="Oncology">Oncology</option>
+                        <option value="Cardiovascular">Cardiovascular</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Immunology">Immunology</option>
+                        <option value="Endocrinology">Endocrinology</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-title">Contact</div>
+            <div class="row g-2">
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="emailId" class="form-control" th:value="${lastEntry != null ? lastEntry.emailId : ''}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input id="phoneNo" class="form-control" th:value="${lastEntry != null ? lastEntry.phoneNo : ''}">
+                </div>
+            </div>
+
+            <div class="section-title">2. Strategic Decision Makers</div>
+            <div class="row g-2">
+                <div class="col-md-4"><input id="regOps" class="form-control" placeholder="Regulatory Operations" th:value="${lastEntry != null ? lastEntry.regOps : ''}"></div>
+                <div class="col-md-4"><input id="regAffairs" class="form-control" placeholder="Regulatory Affairs" th:value="${lastEntry != null ? lastEntry.regAffairs : ''}"></div>
+                <div class="col-md-4"><input id="itDigital" class="form-control" placeholder="IT/Digital" th:value="${lastEntry != null ? lastEntry.itDigital : ''}"></div>
+            </div>
+
+            <div class="section-title">3. Pipeline Triggers</div>
+            <div class="row g-2">
+                <div class="col-md-4"><input id="lateStage" class="form-control" placeholder="Late-Stage Assets" th:value="${lastEntry != null ? lastEntry.lateStage : ''}"></div>
+                <div class="col-md-4"><input id="filingWindows" class="form-control" placeholder="Filing Windows" th:value="${lastEntry != null ? lastEntry.filingWindows : ''}"></div>
+                <div class="col-md-4"><input id="healthAuthority" class="form-control" placeholder="Health Authority Activity" th:value="${lastEntry != null ? lastEntry.healthAuthority : ''}"></div>
+            </div>
+
+            <div class="section-title">4. Technical & Compliance</div>
+            <div class="row g-2">
+                <div class="col-md-4"><input id="ectdVersion" class="form-control" placeholder="eCTD Version" th:value="${lastEntry != null ? lastEntry.ectdVersion : ''}"></div>
+                <div class="col-md-4"><input id="modernizationGoals" class="form-control" placeholder="Modernization Goals" th:value="${lastEntry != null ? lastEntry.modernizationGoals : ''}"></div>
+                <div class="col-md-4"><input id="existingToolset" class="form-control" placeholder="Existing Toolset" th:value="${lastEntry != null ? lastEntry.existingToolset : ''}"></div>
+            </div>
+
+            <div class="section-title">5. Operational Pain Points</div>
+            <div class="row g-2">
+                <div class="col-md-4"><input id="ma" class="form-control" placeholder="Recent M&A" th:value="${lastEntry != null ? lastEntry.ma : ''}"></div>
+                <div class="col-md-4"><input id="leanTeam" class="form-control" placeholder="Lean Team Signals" th:value="${lastEntry != null ? lastEntry.leanTeam : ''}"></div>
+                <div class="col-md-4"><input id="jobPostings" class="form-control" placeholder="Job Postings" th:value="${lastEntry != null ? lastEntry.jobPostings : ''}"></div>
+            </div>
+
+            <div class="mt-3 d-flex gap-2">
+                <button id="saveEntryBtn" type="button" class="btn btn-primary" th:disabled="${!editable}"><i class="fas fa-save me-1"></i>Save Entry</button>
+                <a href="/tasks/my" class="btn btn-secondary"><i class="fas fa-times me-1"></i>Close</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="card p-3 mt-3">
+        <h5><i class="fas fa-list me-2 text-primary"></i>Entries</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped" id="entriesTable">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Company</th>
+                    <th>Size/Type</th>
+                    <th>Therapeutic Areas</th>
+                    <th>Regions</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card p-3 mt-3">
+        <h5><i class="fas fa-envelope me-2 text-primary"></i>Email Contacts</h5>
+        <p class="text-muted mb-2">Click an email to open Outlook and save a content note for other processors.</p>
+        <div id="emailPanel" class="small"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="editEntryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Edit Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="editEntryId">
+                <div class="mb-2"><label class="form-label">Company Name</label><input id="editCompanyName" class="form-control"></div>
+                <div class="mb-2"><label class="form-label">Company Size/Type</label>
+                    <select id="editCompanySize" class="form-control">
+                        <option value="">--Select--</option>
+                        <option value="Small">Small</option>
+                        <option value="Micro">Micro</option>
+                        <option value="Medium">Medium</option>
+                        <option value="MNC">MNC</option>
+                    </select>
+                </div>
+                <div class="mb-2"><label class="form-label">Therapeutic Areas</label>
+                    <select id="editTherapeuticAreas" class="form-control">
+                        <option value="">--Select--</option>
+                        <option value="Oncology">Oncology</option>
+                        <option value="Cardiovascular">Cardiovascular</option>
+                        <option value="Neurology">Neurology</option>
+                        <option value="Immunology">Immunology</option>
+                        <option value="Endocrinology">Endocrinology</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmCompleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Confirm Completion</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">Mark this task as completed?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmCompleteBtn">Yes, Complete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const taskId = document.getElementById('taskId').value;
+        const canEdit = String(document.getElementById('canEdit').value).toLowerCase() === 'true';
+        let allEntries = [];
+        let taskCompleted = false;
+
+        function toast(message, success) {
+            const el = document.createElement('div');
+            el.className = 'toast align-items-center text-bg-' + (success ? 'success' : 'danger') + ' border-0';
+            el.innerHTML = '<div class="d-flex"><div class="toast-body">' + message + '</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+            let box = document.getElementById('toastBox');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'toastBox';
+                box.style.position = 'fixed';
+                box.style.top = '20px';
+                box.style.right = '20px';
+                box.style.zIndex = '9999';
+                document.body.appendChild(box);
+            }
+            box.appendChild(el);
+            const t = new bootstrap.Toast(el, {delay: 3000});
+            el.addEventListener('hidden.bs.toast', function () { el.remove(); });
+            t.show();
+        }
+
+        function renderRows() {
+            const tbody = document.querySelector('#entriesTable tbody');
+            tbody.innerHTML = '';
+            allEntries.forEach(function (e, idx) {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-entry-id', e.id);
+                tr.innerHTML =
+                    '<td>' + (idx + 1) + '</td>' +
+                    '<td>' + (e.companyName || '') + '</td>' +
+                    '<td>' + (e.companySize || '') + '</td>' +
+                    '<td>' + (e.therapeuticAreas || '') + '</td>' +
+                    '<td>' + (e.keyRegions || '') + '</td>' +
+                    '<td>' + (e.emailId || '') + '</td>' +
+                    '<td>' +
+                        (canEdit && !taskCompleted
+                            ? '<button class="btn btn-sm btn-warning me-1 edit-btn">Edit</button><button class="btn btn-sm btn-danger delete-btn">Delete</button>'
+                            : '<span class="text-muted">View only</span>') +
+                    '</td>';
+                tbody.appendChild(tr);
+                const editBtn = tr.querySelector('.edit-btn');
+                const deleteBtn = tr.querySelector('.delete-btn');
+                if (editBtn) editBtn.addEventListener('click', function () { openEdit(e); });
+                if (deleteBtn) deleteBtn.addEventListener('click', function () { deleteEntry(e.id); });
+            });
+        }
+
+        function renderEmailPanel() {
+            const panel = document.getElementById('emailPanel');
+            const emails = Array.from(new Set(allEntries.map(function (e) { return e.emailId; }).filter(Boolean)));
+            if (emails.length === 0) {
+                panel.innerHTML = '<div class="text-muted">No emails saved yet.</div>';
+                return;
+            }
+            panel.innerHTML = '';
+            emails.forEach(function (email) {
+                const row = document.createElement('div');
+                row.className = 'mb-2';
+                const link = document.createElement('a');
+                link.href = 'mailto:' + email + '?subject=' + encodeURIComponent('Task ' + taskId + ' follow-up');
+                link.textContent = email;
+                link.className = 'fw-semibold d-block';
+                link.addEventListener('click', function () {
+                    const note = prompt('Enter the email content summary to share with other processors:') || 'Email initiated from task ' + taskId;
+                    fetch('/api/email/log', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({toEmail: email, subject: 'Task ' + taskId + ' follow-up', body: note})
+                    }).then(function () { toast('Email activity saved', true); })
+                      .catch(function () { toast('Failed to save email activity', false); });
+                });
+                row.appendChild(link);
+                panel.appendChild(row);
+            });
+        }
+
+        function payloadFromForm() {
+            return {
+                companyName: document.getElementById('companyName').value,
+                companySize: document.getElementById('companySize').value,
+                therapeuticAreas: document.getElementById('therapeuticAreas').value,
+                emailId: document.getElementById('emailId').value,
+                phoneNo: document.getElementById('phoneNo').value,
+                regOps: document.getElementById('regOps').value,
+                regAffairs: document.getElementById('regAffairs').value,
+                itDigital: document.getElementById('itDigital').value,
+                lateStage: document.getElementById('lateStage').value,
+                filingWindows: document.getElementById('filingWindows').value,
+                healthAuthority: document.getElementById('healthAuthority').value,
+                ectdVersion: document.getElementById('ectdVersion').value,
+                modernizationGoals: document.getElementById('modernizationGoals').value,
+                existingToolset: document.getElementById('existingToolset').value,
+                ma: document.getElementById('ma').value,
+                leanTeam: document.getElementById('leanTeam').value,
+                jobPostings: document.getElementById('jobPostings').value
+            };
+        }
+
+        function saveEntry() {
+            if (!canEdit) {
+                toast('Only the assigned processor can modify this form', false);
+                return;
+            }
+            if (!document.getElementById('companyName').value || !document.getElementById('companySize').value || !document.getElementById('therapeuticAreas').value) {
+                toast('Please fill all required core profile fields', false);
+                return;
+            }
+            fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payloadFromForm())
+            }).then(function (r) { return r.json(); })
+              .then(function (saved) {
+                  allEntries.push(saved);
+                  renderRows();
+                  renderEmailPanel();
+                  document.getElementById('briefForm').reset();
+                  toast('Entry saved', true);
+              }).catch(function () { toast('Failed to save entry', false); });
+        }
+
+        function openEdit(entry) {
+            document.getElementById('editEntryId').value = entry.id;
+            document.getElementById('editCompanyName').value = entry.companyName || '';
+            document.getElementById('editCompanySize').value = entry.companySize || '';
+            document.getElementById('editTherapeuticAreas').value = entry.therapeuticAreas || '';
+            new bootstrap.Modal(document.getElementById('editEntryModal')).show();
+        }
+
+        function deleteEntry(entryId) {
+            if (!canEdit) {
+                toast('Only the assigned processor can modify this form', false);
+                return;
+            }
+            if (!confirm('Delete this entry?')) return;
+            fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries/' + entryId, {method: 'DELETE'})
+                .then(function (r) {
+                    if (!r.ok) throw new Error('Delete failed');
+                    allEntries = allEntries.filter(function (e) { return e.id !== entryId; });
+                    renderRows();
+                    renderEmailPanel();
+                    toast('Entry deleted', true);
+                }).catch(function () { toast('Failed to delete entry', false); });
+        }
+
+        function loadEntries() {
+            fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries')
+                .then(function (r) { return r.json(); })
+                .then(function (rows) {
+                    allEntries = rows || [];
+                    renderRows();
+                    renderEmailPanel();
+                });
+        }
+
+        document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+
+        document.getElementById('saveEditBtn').addEventListener('click', function () {
+            if (!canEdit) {
+                toast('Only the assigned processor can modify this form', false);
+                return;
+            }
+            const entryId = document.getElementById('editEntryId').value;
+            const payload = {
+                companyName: document.getElementById('editCompanyName').value,
+                companySize: document.getElementById('editCompanySize').value,
+                therapeuticAreas: document.getElementById('editTherapeuticAreas').value
+            };
+            fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries/' + entryId, {
+                method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+            }).then(function (r) { if (!r.ok) throw new Error('Update failed'); return r.json(); })
+              .then(function (updated) {
+                  allEntries = allEntries.map(function (e) { return e.id === updated.id ? updated : e; });
+                  renderRows();
+                  renderEmailPanel();
+                  bootstrap.Modal.getInstance(document.getElementById('editEntryModal')).hide();
+                  toast('Entry updated', true);
+              }).catch(function () { toast('Failed to update entry', false); });
+        });
+
+        document.getElementById('confirmCompleteBtn').addEventListener('click', function () {
+            if (!canEdit) {
+                toast('Only the assigned processor can complete this task', false);
+                return;
+            }
+            fetch('/api/tasks/complete?taskId=' + encodeURIComponent(taskId), {method: 'POST'})
+                .then(function (r) { if (!r.ok) throw new Error('Complete failed'); return r.json(); })
+                .then(function () {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('confirmCompleteModal'));
+                    if (modal) modal.hide();
+                    document.getElementById('completeBtn').disabled = true;
+                    // Mark task as completed UI
+                    const statusBadge = document.getElementById('taskStatusBadge');
+                    if (statusBadge) {
+                        statusBadge.textContent = 'Completed';
+                        statusBadge.style.display = 'inline-block';
+                    }
+                    // Disable form fields
+                    const form = document.getElementById('briefForm');
+                    if (form) {
+                        form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+                    }
+                    // Hide Save Entry button
+                    const saveBtn = document.getElementById('saveEntryBtn');
+                    if (saveBtn) {
+                        saveBtn.style.display = 'none';
+                    }
+                    // Prevent further edits
+                    taskCompleted = true;
+                    renderRows();
+                    toast('Task marked as completed', true);
+                }).catch(function () { toast('Failed to complete task', false); });
+        });
+
+        loadEntries();
+    })();
+</script>
+
+</body>
+</html>

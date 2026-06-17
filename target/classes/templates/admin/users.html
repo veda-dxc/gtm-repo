@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin User Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e8ecf1 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        .page-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .page-title h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            letter-spacing: -0.5px;
+        }
+
+        .card {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            margin-bottom: 28px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 24px;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .card-body {
+            padding: 28px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.5);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(250, 112, 154, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(250, 112, 154, 0.5);
+            color: white;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+            color: white;
+        }
+
+        .table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            clear: none;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .table thead th {
+            border: none;
+            padding: 16px 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.01);
+        }
+
+        .table tbody td {
+            padding: 16px 12px;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #b1dfbb;
+            border-radius: 12px;
+            color: #155724;
+            margin-bottom: 20px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #f1b0b7;
+            border-radius: 12px;
+            color: #721c24;
+            margin-bottom: 20px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div th:replace="~{layout/sidebar :: sidebar}"></div>
+
+<div class="main-content">
+    <div sec:authorize="hasRole('ADMIN')" class="container-fluid px-0">
+
+        <div class="page-title">
+            <h2><i class="fas fa-users me-2" style="color: #667eea;"></i>User Management</h2>
+            <form th:action="@{/logout}" method="post" class="logout-form" style="display:inline;">
+                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+            </form>
+        </div>
+
+        <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert-danger" th:text="${error}"></div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-user-plus me-2"></i>Create New User</div>
+            <div class="card-body">
+                <form method="post" action="/admin/users/create" class="row g-3">
+                    <div class="col-md-3">
+                        <input class="form-control" name="fullName" placeholder="Full Name" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input class="form-control" name="email" placeholder="Email Address" required>
+                    </div>
+                    <div class="col-md-2">
+                        <input class="form-control" name="password" placeholder="Password" required>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" name="role">
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="LEAD">LEAD</option>
+                            <option value="PROCESSOR">PROCESSOR</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100" type="submit"><i class="fas fa-plus me-2"></i>Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i class="fas fa-list me-2"></i>User List</div>
+            <div class="card-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <input id="userSearch" class="form-control" placeholder="Search by id, name, email, role">
+                    </div>
+                    <div class="col-md-2">
+                        <select id="roleFilter" class="form-select">
+                            <option value="">All Roles</option>
+                            <option value="ADMIN">ADMIN</option>
+                            <option value="LEAD">LEAD</option>
+                            <option value="PROCESSOR">PROCESSOR</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="accessFilter" class="form-select">
+                            <option value="">All Access</option>
+                            <option value="allowed">Allowed</option>
+                            <option value="blocked">Blocked</option>
+                            <option value="na">N/A</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="sortBy" class="form-select">
+                            <option value="id_desc">Sort: ID (High to Low)</option>
+                            <option value="id_asc">Sort: ID (Low to High)</option>
+                            <option value="name_asc">Sort: Name (A-Z)</option>
+                            <option value="name_desc">Sort: Name (Z-A)</option>
+                            <option value="email_asc">Sort: Email (A-Z)</option>
+                            <option value="email_desc">Sort: Email (Z-A)</option>
+                            <option value="role_asc">Sort: Role (A-Z)</option>
+                            <option value="role_desc">Sort: Role (Z-A)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button id="clearUserFilters" class="btn btn-outline-secondary" type="button">Clear</button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="table table-bordered table-striped">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Processor Access</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="userTableBody">
+                        <tr th:if="${#lists.isEmpty(users)}">
+                            <td colspan="6" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No users found</td>
+                        </tr>
+                        <tr th:each="u : ${users}" class="user-row">
+                            <td th:text="${u.id}" style="font-weight: 600;"></td>
+                            <td>
+                                <input class="form-control"
+                                       name="fullName"
+                                       th:value="${u.fullName}"
+                                       th:form="'f__' + ${u.id}">
+                            </td>
+                            <td th:text="${u.email}"></td>
+                            <td>
+                                <form th:id="'f__' + ${u.id}" method="post" action="/admin/users/update" class="d-flex gap-2">
+                                    <input type="hidden" name="id" th:value="${u.id}">
+                                    <select class="form-select" name="role" style="flex: 1;">
+                                        <option value="ADMIN" th:selected="${u.role == 'ADMIN'}">ADMIN</option>
+                                        <option value="LEAD" th:selected="${u.role == 'LEAD'}">LEAD</option>
+                                        <option value="PROCESSOR" th:selected="${u.role == 'PROCESSOR'}">PROCESSOR</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-success"><i class="fas fa-save me-1"></i>Update</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div th:if="${u.role == 'PROCESSOR'}" class="d-flex align-items-center gap-2">
+                                    <span class="badge"
+                                          th:classappend="${u.processorAccessEnabled} ? ' text-bg-success' : ' text-bg-secondary'"
+                                          th:text="${u.processorAccessEnabled} ? 'Allowed' : 'Blocked'"></span>
+                                    <form method="post" action="/admin/users/processor-access" class="m-0">
+                                        <input type="hidden" name="id" th:value="${u.id}">
+                                        <input type="hidden" name="allowed" th:value="${u.processorAccessEnabled} ? 'false' : 'true'">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" th:text="${u.processorAccessEnabled} ? 'Revoke' : 'Allow'"></button>
+                                    </form>
+                                </div>
+                                <span th:if="${u.role != 'PROCESSOR'}" class="text-muted">N/A</span>
+                            </td>
+                            <td>
+                                <form method="post" action="/admin/users/delete"
+                                      onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                    <input type="hidden" name="id" th:value="${u.id}">
+                                    <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr id="noMatchRow" style="display:none;">
+                            <td colspan="6" class="text-center text-muted"><i class="fas fa-search me-2"></i>No matching users</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div sec:authorize="!hasRole('ADMIN')" class="container mt-5">
+        <div class="alert alert-warning"><i class="fas fa-lock me-2"></i>Access Denied - Admin privileges required</div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        var searchInput = document.getElementById("userSearch");
+        var roleFilter = document.getElementById("roleFilter");
+        var accessFilter = document.getElementById("accessFilter");
+        var sortBy = document.getElementById("sortBy");
+        var clearBtn = document.getElementById("clearUserFilters");
+        var tbody = document.getElementById("userTableBody");
+        var noMatchRow = document.getElementById("noMatchRow");
+
+        if (!searchInput || !roleFilter || !accessFilter || !sortBy || !clearBtn || !tbody) {
+            return;
+        }
+
+        function getRowData(row) {
+            var id = (row.cells[0] && row.cells[0].innerText || "").trim();
+            var nameInput = row.querySelector("input[name='fullName']");
+            var roleSelect = row.querySelector("select[name='role']");
+            var accessBadge = row.querySelector("td:nth-child(5) .badge");
+            var accessFallback = row.querySelector("td:nth-child(5)");
+
+            var name = (nameInput ? nameInput.value : "").trim();
+            var email = (row.cells[2] && row.cells[2].innerText || "").trim();
+            var role = (roleSelect ? roleSelect.value : "").trim();
+            var accessText = accessBadge
+                ? accessBadge.innerText.trim().toLowerCase()
+                : ((accessFallback ? accessFallback.innerText : "").trim().toLowerCase());
+
+            return {
+                id: id,
+                idNum: Number(id) || 0,
+                name: name,
+                email: email,
+                role: role,
+                access: accessText,
+                searchBlob: (id + " " + name + " " + email + " " + role + " " + accessText).toLowerCase()
+            };
+        }
+
+        function compareRows(a, b) {
+            var aData = getRowData(a);
+            var bData = getRowData(b);
+            var mode = sortBy.value;
+
+            if (mode === "id_asc") return aData.idNum - bData.idNum;
+            if (mode === "id_desc") return bData.idNum - aData.idNum;
+            if (mode === "name_asc") return aData.name.localeCompare(bData.name);
+            if (mode === "name_desc") return bData.name.localeCompare(aData.name);
+            if (mode === "email_asc") return aData.email.localeCompare(bData.email);
+            if (mode === "email_desc") return bData.email.localeCompare(aData.email);
+            if (mode === "role_asc") return aData.role.localeCompare(bData.role);
+            if (mode === "role_desc") return bData.role.localeCompare(aData.role);
+            return bData.idNum - aData.idNum;
+        }
+
+        function applyFilters() {
+            var q = searchInput.value.trim().toLowerCase();
+            var role = roleFilter.value;
+            var access = accessFilter.value;
+
+            var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr.user-row"));
+            rows.sort(compareRows);
+            rows.forEach(function (r) { tbody.appendChild(r); });
+
+            var visibleCount = 0;
+            rows.forEach(function (row) {
+                var data = getRowData(row);
+                var matchSearch = !q || data.searchBlob.indexOf(q) !== -1;
+                var matchRole = !role || data.role === role;
+                var normalizedAccess = data.access.indexOf("allowed") !== -1
+                    ? "allowed"
+                    : (data.access.indexOf("blocked") !== -1 ? "blocked" : "na");
+                var matchAccess = !access || normalizedAccess === access;
+
+                var visible = matchSearch && matchRole && matchAccess;
+                row.style.display = visible ? "" : "none";
+                if (visible) visibleCount++;
+            });
+
+            if (noMatchRow) {
+                noMatchRow.style.display = visibleCount === 0 ? "" : "none";
+            }
+        }
+
+        [searchInput, roleFilter, accessFilter, sortBy].forEach(function (el) {
+            el.addEventListener("input", applyFilters);
+            el.addEventListener("change", applyFilters);
+        });
+
+        clearBtn.addEventListener("click", function () {
+            searchInput.value = "";
+            roleFilter.value = "";
+            accessFilter.value = "";
+            sortBy.value = "id_desc";
+            applyFilters();
+        });
+
+        applyFilters();
+    })();
+</script>
+
+</body>
+</html>
