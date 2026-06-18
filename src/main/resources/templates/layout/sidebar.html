@@ -126,7 +126,8 @@
             <h4>Admin Panel</h4>
             <a th:href="@{/admin/dashboard}">Dashboard</a>
             <a th:href="@{/admin/users}">User Management</a>
-            <a th:href="@{/reports}">Reports</a>
+            <a th:href="@{/reports}">Task Management</a>
+            <a th:href="@{/reports/processor-entries}">Reports</a>
             <a th:href="@{/tasks/entries}">Entries</a>
             <form th:action="@{/logout}" method="post" class="logout-form" style="display:block; margin:0;">
                 <button type="submit" class="logout-link">Logout</button>
@@ -136,7 +137,8 @@
         <!-- Lead Menu -->
         <div sec:authorize="hasRole('LEAD')">
             <h4>Lead Panel</h4>
-            <a th:href="@{/reports}">Dashboard</a>
+            <a th:href="@{/reports}">Task Management</a>
+            <a th:href="@{/reports/processor-entries}">Reports</a>
             <a th:href="@{/tasks/entries}">Entries</a>
             <form th:action="@{/logout}" method="post" class="logout-form" style="display:block; margin:0;">
                 <button type="submit" class="logout-link">Logout</button>

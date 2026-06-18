@@ -38,6 +38,10 @@ public class ResearchEntryController {
             String email = authentication.getName();
             userRepository.findByEmailIgnoreCase(email).ifPresent(entry::setCreatedBy);
         }
+        if (entry.getContacts() != null) {
+            entry.replaceContacts(entry.getContacts());
+            entry.syncLegacyContactFields();
+        }
         ResearchEntry saved = service.save(entry);
         return ResponseEntity.ok(saved);
     }
@@ -54,8 +58,12 @@ public class ResearchEntryController {
         existing.setCompanySize(entry.getCompanySize());
         existing.setTherapeuticAreas(entry.getTherapeuticAreas());
         existing.setKeyRegions(entry.getKeyRegions());
-        existing.setEmailId(entry.getEmailId());
-        existing.setPhoneNo(entry.getPhoneNo());
+        // Replace contacts only when the request contains contacts.
+        // This preserves existing contacts for the current edit modal, which updates only core profile fields.
+        if (entry.getContacts() != null) {
+            existing.replaceContacts(entry.getContacts());
+            existing.syncLegacyContactFields();
+        }
         existing.setRegOps(entry.getRegOps());
         existing.setRegAffairs(entry.getRegAffairs());
         existing.setItDigital(entry.getItDigital());

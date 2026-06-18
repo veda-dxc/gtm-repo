@@ -1,6 +1,8 @@
 package com.regpub.clientcapture.repository;
 
 import com.regpub.clientcapture.entity.ResearchEntry;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,5 +19,5 @@ public interface ResearchEntryRepository extends JpaRepository<ResearchEntry, Lo
     int clearCreatedByForUser(@Param("userId") Long userId);
 
     List<ResearchEntry> findAllByOrderByCreatedAtDesc();
+    Page<ResearchEntry> findByCreatedBy_RoleIgnoreCaseOrderByCreatedAtDesc(String role, Pageable pageable);
 }
-

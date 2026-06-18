@@ -34,6 +34,11 @@ public class ReportViewController {
         this.researchEntryService = researchEntryService;
     }
 
+    @GetMapping("/processor-entries")
+    public String processorEntriesPage() {
+        return "report/processor-entries";
+    }
+
     @GetMapping
     public String reportPage(
             @RequestParam(required = false) String country,

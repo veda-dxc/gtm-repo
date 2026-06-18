@@ -11,6 +11,7 @@
         .main-content { margin-left: 260px; padding: 28px; }
         .card { border: none; border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,0.08); }
         .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 10px; }
+        .contact-row { border: 1px solid #e1e7f0; border-radius: 10px; padding: 12px; background: #fbfcff; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -59,17 +60,37 @@
                 </div>
             </div>
 
-            <div class="section-title">Contact</div>
-            <div class="row g-2">
-                <div class="col-md-6">
-                    <label class="form-label">Email</label>
-                    <input type="email" id="emailId" class="form-control" th:value="${lastEntry != null ? lastEntry.emailId : ''}">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Phone</label>
-                    <input id="phoneNo" class="form-control" th:value="${lastEntry != null ? lastEntry.phoneNo : ''}">
+            <div class="section-title">Contact Details</div>
+            <div id="contactsContainer">
+                <div class="contact-row">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Name</label>
+                            <input class="form-control contact-name" placeholder="Contact name">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control contact-email" placeholder="Email ID" th:value="${lastEntry != null ? lastEntry.emailId : ''}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Phone</label>
+                            <input class="form-control contact-phone" placeholder="Phone number" th:value="${lastEntry != null ? lastEntry.phoneNo : ''}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">LinkedIn</label>
+                            <input class="form-control contact-linkedin" placeholder="LinkedIn ID / URL">
+                        </div>
+                        <div class="col-md-1 d-grid">
+                            <button type="button" class="btn btn-outline-danger remove-contact-btn" style="display:none;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
+            <button type="button" id="addContactBtn" class="btn btn-outline-primary btn-sm mt-1">
+                <i class="fas fa-plus me-1"></i>Add Contact
+            </button>
 
             <div class="section-title">2. Strategic Decision Makers</div>
             <div class="row g-2">
@@ -117,7 +138,7 @@
                     <th>Size/Type</th>
                     <th>Therapeutic Areas</th>
                     <th>Regions</th>
-                    <th>Email</th>
+                    <th>Contacts</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
@@ -210,6 +231,40 @@
             t.show();
         }
 
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getContactsFromEntry(entry) {
+            if (entry && Array.isArray(entry.contacts) && entry.contacts.length > 0) {
+                return entry.contacts;
+            }
+            if (entry && (entry.emailId || entry.phoneNo)) {
+                return [{contactName: 'Primary Contact', emailId: entry.emailId, phoneNo: entry.phoneNo, linkedInId: ''}];
+            }
+            return [];
+        }
+
+        function renderContactsSummary(entry) {
+            const contacts = getContactsFromEntry(entry);
+            if (contacts.length === 0) {
+                return '<span class="text-muted">No contact</span>';
+            }
+            return contacts.map(function (c) {
+                const name = c.contactName ? '<strong>' + escapeHtml(c.contactName) + '</strong>' : '<strong>Contact</strong>';
+                const email = c.emailId ? '<div><i class="fas fa-envelope me-1 text-primary"></i>' + escapeHtml(c.emailId) + '</div>' : '';
+                const phone = c.phoneNo ? '<div><i class="fas fa-phone me-1 text-success"></i>' + escapeHtml(c.phoneNo) + '</div>' : '';
+                const linkedIn = c.linkedInId ? '<div><i class="fab fa-linkedin me-1 text-info"></i>' + escapeHtml(c.linkedInId) + '</div>' : '';
+                return '<div class="mb-2">' + name + email + phone + linkedIn + '</div>';
+            }).join('');
+        }
+
         function renderRows() {
             const tbody = document.querySelector('#entriesTable tbody');
             tbody.innerHTML = '';
@@ -222,7 +277,7 @@
                     '<td>' + (e.companySize || '') + '</td>' +
                     '<td>' + (e.therapeuticAreas || '') + '</td>' +
                     '<td>' + (e.keyRegions || '') + '</td>' +
-                    '<td>' + (e.emailId || '') + '</td>' +
+                    '<td>' + renderContactsSummary(e) + '</td>' +
                     '<td>' +
                         (canEdit && !taskCompleted
                             ? '<button class="btn btn-sm btn-warning me-1 edit-btn">Edit</button><button class="btn btn-sm btn-danger delete-btn">Delete</button>'
@@ -238,7 +293,9 @@
 
         function renderEmailPanel() {
             const panel = document.getElementById('emailPanel');
-            const emails = Array.from(new Set(allEntries.map(function (e) { return e.emailId; }).filter(Boolean)));
+            const emails = Array.from(new Set(allEntries.flatMap(function (e) {
+                return getContactsFromEntry(e).map(function (c) { return c.emailId; });
+            }).filter(Boolean)));
             if (emails.length === 0) {
                 panel.innerHTML = '<div class="text-muted">No emails saved yet.</div>';
                 return;
@@ -265,13 +322,76 @@
             });
         }
 
+
+        function createContactRow(contact) {
+            const row = document.createElement('div');
+            row.className = 'contact-row';
+            row.innerHTML =
+                '<div class="row g-2 align-items-end">' +
+                    '<div class="col-md-3"><label class="form-label">Name</label><input class="form-control contact-name" placeholder="Contact name"></div>' +
+                    '<div class="col-md-3"><label class="form-label">Email</label><input type="email" class="form-control contact-email" placeholder="Email ID"></div>' +
+                    '<div class="col-md-2"><label class="form-label">Phone</label><input class="form-control contact-phone" placeholder="Phone number"></div>' +
+                    '<div class="col-md-3"><label class="form-label">LinkedIn</label><input class="form-control contact-linkedin" placeholder="LinkedIn ID / URL"></div>' +
+                    '<div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger remove-contact-btn"><i class="fas fa-trash"></i></button></div>' +
+                '</div>';
+            row.querySelector('.contact-name').value = contact && contact.contactName ? contact.contactName : '';
+            row.querySelector('.contact-email').value = contact && contact.emailId ? contact.emailId : '';
+            row.querySelector('.contact-phone').value = contact && contact.phoneNo ? contact.phoneNo : '';
+            row.querySelector('.contact-linkedin').value = contact && contact.linkedInId ? contact.linkedInId : '';
+            row.querySelector('.remove-contact-btn').addEventListener('click', function () { removeContactRow(row); });
+            return row;
+        }
+
+        function refreshContactRemoveButtons() {
+            const rows = document.querySelectorAll('#contactsContainer .contact-row');
+            rows.forEach(function (row) {
+                const btn = row.querySelector('.remove-contact-btn');
+                if (btn) btn.style.display = rows.length > 1 ? 'block' : 'none';
+            });
+        }
+
+        function addContactRow(contact) {
+            document.getElementById('contactsContainer').appendChild(createContactRow(contact || {}));
+            refreshContactRemoveButtons();
+        }
+
+        function removeContactRow(row) {
+            const container = document.getElementById('contactsContainer');
+            if (container.querySelectorAll('.contact-row').length > 1) {
+                row.remove();
+                refreshContactRemoveButtons();
+            }
+        }
+
+        function collectContacts() {
+            return Array.from(document.querySelectorAll('#contactsContainer .contact-row')).map(function (row) {
+                return {
+                    contactName: row.querySelector('.contact-name').value.trim(),
+                    emailId: row.querySelector('.contact-email').value.trim(),
+                    phoneNo: row.querySelector('.contact-phone').value.trim(),
+                    linkedInId: row.querySelector('.contact-linkedin').value.trim()
+                };
+            }).filter(function (contact) {
+                return contact.contactName || contact.emailId || contact.phoneNo || contact.linkedInId;
+            });
+        }
+
+        function resetContactRows() {
+            const container = document.getElementById('contactsContainer');
+            container.innerHTML = '';
+            addContactRow({});
+        }
+
         function payloadFromForm() {
+            const contacts = collectContacts();
+            const firstContact = contacts.length > 0 ? contacts[0] : {};
             return {
                 companyName: document.getElementById('companyName').value,
                 companySize: document.getElementById('companySize').value,
                 therapeuticAreas: document.getElementById('therapeuticAreas').value,
-                emailId: document.getElementById('emailId').value,
-                phoneNo: document.getElementById('phoneNo').value,
+                emailId: firstContact.emailId || '',
+                phoneNo: firstContact.phoneNo || '',
+                contacts: contacts,
                 regOps: document.getElementById('regOps').value,
                 regAffairs: document.getElementById('regAffairs').value,
                 itDigital: document.getElementById('itDigital').value,
@@ -306,6 +426,7 @@
                   renderRows();
                   renderEmailPanel();
                   document.getElementById('briefForm').reset();
+                  resetContactRows();
                   toast('Entry saved', true);
               }).catch(function () { toast('Failed to save entry', false); });
         }
@@ -345,6 +466,11 @@
         }
 
         document.getElementById('saveEntryBtn').addEventListener('click', saveEntry);
+        document.getElementById('addContactBtn').addEventListener('click', function () { addContactRow({}); });
+        document.querySelectorAll('#contactsContainer .remove-contact-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () { removeContactRow(btn.closest('.contact-row')); });
+        });
+        refreshContactRemoveButtons();
 
         document.getElementById('saveEditBtn').addEventListener('click', function () {
             if (!canEdit) {

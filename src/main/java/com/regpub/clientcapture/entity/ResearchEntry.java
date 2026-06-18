@@ -2,6 +2,8 @@ package com.regpub.clientcapture.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "research_entries")
@@ -19,8 +21,12 @@ public class ResearchEntry {
     private String companySize;
     private String therapeuticAreas;
     private String keyRegions;
+    // Legacy columns kept temporarily for backward compatibility with existing data/reports.
     private String emailId;
     private String phoneNo;
+
+    @OneToMany(mappedBy = "researchEntry", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    private List<ResearchContact> contacts;
 
     private String regOps;
     private String regAffairs;
@@ -67,6 +73,49 @@ public class ResearchEntry {
 
     public String getPhoneNo() { return phoneNo; }
     public void setPhoneNo(String phoneNo) { this.phoneNo = phoneNo; }
+
+    public List<ResearchContact> getContacts() { return contacts; }
+    public void setContacts(List<ResearchContact> contacts) {
+        replaceContacts(contacts);
+    }
+
+    public void replaceContacts(List<ResearchContact> newContacts) {
+        List<ResearchContact> copy = newContacts == null ? new ArrayList<>() : new ArrayList<>(newContacts);
+        if (this.contacts == null) {
+            this.contacts = new ArrayList<>();
+        }
+        this.contacts.clear();
+
+        for (ResearchContact contact : copy) {
+            if (contact == null || isBlankContact(contact)) {
+                continue;
+            }
+            contact.setResearchEntry(this);
+            this.contacts.add(contact);
+        }
+    }
+
+    public void syncLegacyContactFields() {
+        if (this.contacts != null && !this.contacts.isEmpty()) {
+            ResearchContact first = this.contacts.get(0);
+            this.emailId = first.getEmailId();
+            this.phoneNo = first.getPhoneNo();
+        } else {
+            this.emailId = null;
+            this.phoneNo = null;
+        }
+    }
+
+    private boolean isBlankContact(ResearchContact contact) {
+        return isBlank(contact.getContactName())
+                && isBlank(contact.getEmailId())
+                && isBlank(contact.getPhoneNo())
+                && isBlank(contact.getLinkedInId());
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
+    }
 
     public String getRegOps() { return regOps; }
     public void setRegOps(String regOps) { this.regOps = regOps; }
