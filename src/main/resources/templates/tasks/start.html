@@ -375,7 +375,42 @@
                 return contact.contactName || contact.emailId || contact.phoneNo || contact.linkedInId;
             });
         }
+        function isValidEmail(email) {
+    if (!email) {
+        return true; // email is optional; blank is allowed
+    }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    return emailRegex.test(email);
+}
+
+function validateContactEmails() {
+    let valid = true;
+
+    document.querySelectorAll('#contactsContainer .contact-row').forEach(function (row) {
+        const emailInput = row.querySelector('.contact-email');
+        const email = emailInput.value.trim();
+
+        emailInput.classList.remove('is-invalid');
+
+        let existingError = row.querySelector('.email-validation-error');
+        if (existingError) {
+            existingError.remove();
+        }
+
+        if (email && !isValidEmail(email)) {
+            valid = false;
+            emailInput.classList.add('is-invalid');
+
+            const error = document.createElement('div');
+            error.className = 'invalid-feedback email-validation-error';
+            error.textContent = 'Please enter a valid email ID.';
+            emailInput.parentElement.appendChild(error);
+        }
+    });
+
+    return valid;
+}
         function resetContactRows() {
             const container = document.getElementById('contactsContainer');
             container.innerHTML = '';
@@ -414,6 +449,10 @@
             }
             if (!document.getElementById('companyName').value || !document.getElementById('companySize').value || !document.getElementById('therapeuticAreas').value) {
                 toast('Please fill all required core profile fields', false);
+                return;
+            }
+            if (!validateContactEmails()) {
+                 toast('Please correct invalid email ID(s)', false);
                 return;
             }
             fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries', {
