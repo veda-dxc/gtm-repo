@@ -23,8 +23,14 @@
             <h3 class="mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>Reports</h3>
             <div class="text-muted">Processor entries with task status, loaded using AJAX pagination.</div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <label class="text-muted small">Rows</label>
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+            <button id="exportCsvBtn" type="button" class="btn btn-outline-success btn-sm">
+                <i class="fas fa-file-csv me-1"></i>Export CSV
+            </button>
+            <button id="exportExcelBtn" type="button" class="btn btn-outline-success btn-sm">
+                <i class="fas fa-file-excel me-1"></i>Export Excel
+            </button>
+            <label class="text-muted small ms-2">Rows</label>
             <select id="pageSize" class="form-select form-select-sm" style="width:90px;">
                 <option value="10">10</option>
                 <option value="25">25</option>
@@ -38,7 +44,7 @@
         <div id="errorMessage" class="alert alert-danger py-2" style="display:none;"></div>
 
         <div class="table-responsive">
-            <table class="table table-bordered table-striped align-middle">
+            <table class="table table-bordered table-striped align-middle" id="processorEntriesTable">
                 <thead class="table-light">
                 <tr>
                     <th>Entry ID</th>
@@ -73,6 +79,8 @@
 (function () {
     let currentPage = 0;
     let totalPages = 0;
+    let totalElements = 0;
+    let currentRows = [];
 
     function escapeHtml(value) {
         return String(value || '')
@@ -83,10 +91,14 @@
             .replace(/'/g, '&#039;');
     }
 
+    function plainText(value) {
+        return String(value == null ? '' : value);
+    }
+
     function formatDate(value) {
         if (!value) return '';
         const date = new Date(value);
-        return isNaN(date.getTime()) ? escapeHtml(value) : date.toLocaleString();
+        return isNaN(date.getTime()) ? plainText(value) : date.toLocaleString();
     }
 
     function statusClass(status) {
@@ -106,7 +118,13 @@
         }).join('');
     }
 
+    function contactsToText(contacts) {
+        if (!contacts || contacts.length === 0) return '';
+        return contacts.join(' ; ');
+    }
+
     function renderRows(rows) {
+        currentRows = rows || [];
         const body = document.getElementById('reportRows');
         if (!rows || rows.length === 0) {
             body.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No entries found.</td></tr>';
@@ -124,7 +142,7 @@
                 '<td>' + escapeHtml(row.taskId) + '</td>' +
                 '<td><span class="badge status-badge ' + statusClass(status) + '">' + escapeHtml(status || 'N/A') + '</span></td>' +
                 '<td class="contacts-cell">' + renderContacts(row.contacts) + '</td>' +
-                '<td>' + formatDate(row.createdAt) + '</td>' +
+                '<td>' + escapeHtml(formatDate(row.createdAt)) + '</td>' +
                 '</tr>';
         }).join('');
     }
@@ -132,7 +150,7 @@
     function updatePagination(page) {
         currentPage = page.number || 0;
         totalPages = page.totalPages || 0;
-        const totalElements = page.totalElements || 0;
+        totalElements = page.totalElements || 0;
         document.getElementById('pageInfo').textContent = 'Page ' + (totalPages === 0 ? 0 : currentPage + 1) + ' of ' + totalPages + ' | Total entries: ' + totalElements;
         document.getElementById('prevBtn').disabled = currentPage <= 0;
         document.getElementById('nextBtn').disabled = totalPages === 0 || currentPage >= totalPages - 1;
@@ -160,9 +178,134 @@
             });
     }
 
+    function getExportFileName(extension) {
+        const now = new Date();
+        const stamp = now.getFullYear() + '-' +
+            String(now.getMonth() + 1).padStart(2, '0') + '-' +
+            String(now.getDate()).padStart(2, '0') + '_' +
+            String(now.getHours()).padStart(2, '0') + '-' +
+            String(now.getMinutes()).padStart(2, '0') + '-' +
+            String(now.getSeconds()).padStart(2, '0');
+        return 'processor_entries_' + stamp + '.' + extension;
+    }
+
+    function fetchRowsForExport() {
+        const exportSize = Math.max(totalElements || currentRows.length || 1, 1);
+        return fetch('/api/reports/processor-entries?page=0&size=' + encodeURIComponent(exportSize))
+            .then(function (response) {
+                if (!response.ok) throw new Error('Unable to load export data');
+                return response.json();
+            })
+            .then(function (data) {
+                return data.content || [];
+            });
+    }
+
+    function csvEscape(value) {
+        const text = plainText(value).replace(/\r?\n|\r/g, ' ');
+        if (text.indexOf('"') >= 0 || text.indexOf(',') >= 0 || text.indexOf('\n') >= 0) {
+            return '"' + text.replace(/"/g, '""') + '"';
+        }
+        return text;
+    }
+
+    function rowsToExportArray(rows) {
+        return rows.map(function (row) {
+            return {
+                entryId: row.entryId || '',
+                companyName: row.companyName || '',
+                companySize: row.companySize || '',
+                therapeuticAreas: row.therapeuticAreas || '',
+                processor: row.processorName || row.processorEmail || '',
+                taskId: row.taskId || '',
+                taskStatus: row.taskStatus || '',
+                contacts: contactsToText(row.contacts),
+                createdAt: formatDate(row.createdAt)
+            };
+        });
+    }
+
+    function downloadBlob(content, mimeType, fileName) {
+        const blob = new Blob([content], { type: mimeType });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+    }
+
+    function exportCsv() {
+        document.getElementById('loadingMessage').style.display = 'block';
+        fetchRowsForExport()
+            .then(function (rows) {
+                const headers = ['Entry ID', 'Company', 'Company Size', 'Therapeutic Area', 'Processor', 'Task ID', 'Status', 'Contacts', 'Created At'];
+                const exportRows = rowsToExportArray(rows);
+                const csvLines = [headers.map(csvEscape).join(',')];
+                exportRows.forEach(function (row) {
+                    csvLines.push([
+                        row.entryId,
+                        row.companyName,
+                        row.companySize,
+                        row.therapeuticAreas,
+                        row.processor,
+                        row.taskId,
+                        row.taskStatus,
+                        row.contacts,
+                        row.createdAt
+                    ].map(csvEscape).join(','));
+                });
+                downloadBlob('\ufeff' + csvLines.join('\n'), 'text/csv;charset=utf-8;', getExportFileName('csv'));
+            })
+            .catch(function (error) {
+                document.getElementById('errorMessage').textContent = error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+            })
+            .finally(function () {
+                document.getElementById('loadingMessage').style.display = 'none';
+            });
+    }
+
+    function exportExcel() {
+        document.getElementById('loadingMessage').style.display = 'block';
+        fetchRowsForExport()
+            .then(function (rows) {
+                const exportRows = rowsToExportArray(rows);
+                let table = '<table border="1"><thead><tr>' +
+                    '<th>Entry ID</th><th>Company</th><th>Company Size</th><th>Therapeutic Area</th><th>Processor</th><th>Task ID</th><th>Status</th><th>Contacts</th><th>Created At</th>' +
+                    '</tr></thead><tbody>';
+                exportRows.forEach(function (row) {
+                    table += '<tr>' +
+                        '<td>' + escapeHtml(row.entryId) + '</td>' +
+                        '<td>' + escapeHtml(row.companyName) + '</td>' +
+                        '<td>' + escapeHtml(row.companySize) + '</td>' +
+                        '<td>' + escapeHtml(row.therapeuticAreas) + '</td>' +
+                        '<td>' + escapeHtml(row.processor) + '</td>' +
+                        '<td>' + escapeHtml(row.taskId) + '</td>' +
+                        '<td>' + escapeHtml(row.taskStatus) + '</td>' +
+                        '<td>' + escapeHtml(row.contacts) + '</td>' +
+                        '<td>' + escapeHtml(row.createdAt) + '</td>' +
+                        '</tr>';
+                });
+                table += '</tbody></table>';
+                const excelHtml = '<html><head><meta charset="utf-8"></head><body>' + table + '</body></html>';
+                downloadBlob(excelHtml, 'application/vnd.ms-excel;charset=utf-8;', getExportFileName('xls'));
+            })
+            .catch(function (error) {
+                document.getElementById('errorMessage').textContent = error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+            })
+            .finally(function () {
+                document.getElementById('loadingMessage').style.display = 'none';
+            });
+    }
+
     document.getElementById('prevBtn').addEventListener('click', function () { if (currentPage > 0) loadPage(currentPage - 1); });
     document.getElementById('nextBtn').addEventListener('click', function () { if (currentPage < totalPages - 1) loadPage(currentPage + 1); });
     document.getElementById('pageSize').addEventListener('change', function () { loadPage(0); });
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('exportExcelBtn').addEventListener('click', exportExcel);
 
     loadPage(0);
 })();
