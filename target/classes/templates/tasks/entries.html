@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All Entries</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e8ecf1 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 35px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .page-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            letter-spacing: -0.5px;
+        }
+
+        .page-header i {
+            color: #667eea;
+            margin-right: 12px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 0;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .table thead th {
+            border: none;
+            padding: 16px 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+            border: none;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .table tbody td {
+            padding: 16px 12px;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .badge-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .search-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-controls input {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px 15px;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-controls input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div th:replace="~{layout/sidebar :: sidebar}"></div>
+
+<!-- Main content -->
+<div class="main-content">
+    <div class="page-header">
+        <h2><i class="fas fa-file-alt"></i>All Entries</h2>
+    </div>
+
+    <div class="card p-4">
+        <div class="search-controls mb-3">
+            <input type="text" id="entrySearch" class="form-control" placeholder="Search by company name, processor, contact...">
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table class="table table-bordered table-striped">
+                <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Size/Type</th>
+                    <th>Therapeutic Areas</th>
+                    <th>Key Regions</th>
+                    <th>Contact Email</th>
+                    <th>Saved By (Processor)</th>
+                    <th>Created At</th>
+                </tr>
+                </thead>
+                <tbody id="entriesTableBody">
+                <tr th:if="${#lists.isEmpty(entries)}">
+                    <td colspan="7" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No entries saved yet</td>
+                </tr>
+                <tr th:each="e : ${entries}" class="entry-row">
+                    <td th:text="${e.companyName}" style="font-weight: 600;"></td>
+                    <td th:text="${e.companySize}"></td>
+                    <td th:text="${e.therapeuticAreas}"></td>
+                    <td th:text="${e.keyRegions}"></td>
+                    <td th:text="${e.emailId}"></td>
+                    <td>
+                        <span class="badge badge-primary" th:if="${e.createdBy != null}" th:text="${e.createdBy.fullName}"></span>
+                        <span class="text-muted" th:if="${e.createdBy == null}">-</span>
+                    </td>
+                    <td th:text="${e.createdAt != null ? #temporals.format(e.createdAt, 'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                </tr>
+                <tr id="noMatchRow" style="display:none;">
+                    <td colspan="7" class="text-center text-muted"><i class="fas fa-search me-2"></i>No matching entries</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        var searchInput = document.getElementById("entrySearch");
+        var tbody = document.getElementById("entriesTableBody");
+        var noMatchRow = document.getElementById("noMatchRow");
+
+        if (!searchInput || !tbody) {
+            return;
+        }
+
+        function getRowData(row) {
+            var company = (row.cells[0] && row.cells[0].innerText || "").trim();
+            var size = (row.cells[1] && row.cells[1].innerText || "").trim();
+            var therapeutic = (row.cells[2] && row.cells[2].innerText || "").trim();
+            var regions = (row.cells[3] && row.cells[3].innerText || "").trim();
+            var email = (row.cells[4] && row.cells[4].innerText || "").trim();
+            var processor = (row.cells[5] && row.cells[5].innerText || "").trim();
+
+            return {
+                company: company,
+                size: size,
+                therapeutic: therapeutic,
+                regions: regions,
+                email: email,
+                processor: processor,
+                searchBlob: (company + " " + size + " " + therapeutic + " " + regions + " " + email + " " + processor).toLowerCase()
+            };
+        }
+
+        function applySearch() {
+            var q = searchInput.value.trim().toLowerCase();
+            var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr.entry-row"));
+
+            var visibleCount = 0;
+            rows.forEach(function (row) {
+                var data = getRowData(row);
+                var matches = !q || data.searchBlob.indexOf(q) !== -1;
+                row.style.display = matches ? "" : "none";
+                if (matches) visibleCount++;
+            });
+
+            if (noMatchRow) {
+                noMatchRow.style.display = visibleCount === 0 ? "" : "none";
+            }
+        }
+
+        searchInput.addEventListener("input", applySearch);
+    })();
+</script>
+
+</body>
+</html>
+

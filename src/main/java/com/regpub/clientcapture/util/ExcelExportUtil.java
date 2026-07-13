@@ -30,7 +30,8 @@ public class ExcelExportUtil {
             setBorders(cellStyle);
 
             String[] columns = {
-                    "Task ID", "Client", "Country", "Condition",
+                    "Task ID", "Client", "Country", "State", "Condition",
+                    "Modified At", "Completed At", "Time Taken",
                     "Contact Name", "Email", "Company", "Designation"
             };
 
@@ -45,6 +46,8 @@ public class ExcelExportUtil {
 
             int rowIdx = 1;
 
+            java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("dd-MMM-yyyy HH:mm");
+
             for (ReportResponse r : reports) {
 
                 Row row = sheet.createRow(rowIdx++);
@@ -52,11 +55,22 @@ public class ExcelExportUtil {
                 createCell(row, 0, r.getTaskId(), cellStyle);
                 createCell(row, 1, r.getClientName(), cellStyle);
                 createCell(row, 2, r.getCountry(), cellStyle);
-                createCell(row, 3, r.getCondition(), cellStyle);
-                createCell(row, 4, r.getContactName(), cellStyle);
-                createCell(row, 5, r.getEmail(), cellStyle);
-                createCell(row, 6, r.getCompanyName(), cellStyle);
-                createCell(row, 7, r.getDesignation(), cellStyle);
+                createCell(row, 3, r.getState(), cellStyle);
+                createCell(row, 4, r.getCondition(), cellStyle);
+
+                String modifiedStr = "";
+                if (r.getModifiedAt() != null) modifiedStr = r.getModifiedAt().format(dtf);
+                String endStr = "";
+                if (r.getEndAt() != null) endStr = r.getEndAt().format(dtf);
+
+                createCell(row, 5, modifiedStr, cellStyle);
+                createCell(row, 6, endStr, cellStyle);
+                createCell(row, 7, r.getTimeTaken(), cellStyle);
+
+                createCell(row, 8, r.getContactName(), cellStyle);
+                createCell(row, 9, r.getEmail(), cellStyle);
+                createCell(row, 10, r.getCompanyName(), cellStyle);
+                createCell(row, 11, r.getDesignation(), cellStyle);
             }
 
             // ✅ Auto adjust columns

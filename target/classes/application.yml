@@ -1,0 +1,17 @@
+
+spring:
+  datasource:
+    url: jdbc:sqlserver://IN-PF5988HF:1433;databaseName=gtm;encrypt=true;trustServerCertificate=true
+    username: gtm_user
+    password: StrongPassword123!
+
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+
+server:
+  port: 8080

@@ -56,11 +56,31 @@ public class ReportServiceImpl implements ReportService {
         ReportResponse r = new ReportResponse();
         r.setTaskId(s.getTask().getId());
         r.setCountry(s.getTask().getCountry());
+        r.setState(s.getTask().getState());
         r.setCondition(s.getTask().getCondition());
         r.setContactName(s.getContactName());
         r.setEmail(s.getEmail());
         r.setCompanyName(s.getCompanyName());
         r.setDesignation(s.getDesignation());
+
+        // map timestamps and compute time taken
+        r.setModifiedAt(s.getTask().getModifiedAt());
+        r.setEndAt(s.getTask().getEndAt());
+
+        java.time.LocalDateTime assigned = s.getTask().getAssignedAt();
+        java.time.LocalDateTime ended = s.getTask().getEndAt();
+        String timeTaken = "";
+        if (assigned != null && ended != null) {
+            java.time.Duration dur = java.time.Duration.between(assigned, ended);
+            long days = dur.toDays();
+            long hours = dur.toHours() % 24;
+            long minutes = dur.toMinutes() % 60;
+            if (days > 0) timeTaken = days + "d " + hours + "h " + minutes + "m";
+            else if (hours > 0) timeTaken = hours + "h " + minutes + "m";
+            else timeTaken = minutes + "m";
+        }
+        r.setTimeTaken(timeTaken);
+
         return r;
     }
 }

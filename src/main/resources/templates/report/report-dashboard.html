@@ -577,7 +577,11 @@
                     <tr>
                         <th>Task ID</th>
                         <th>Country</th>
+                        <th>State</th>
                         <th>Condition</th>
+                        <th>Modified At</th>
+                        <th>Completed At</th>
+                        <th>Time Taken</th>
                         <th>Contact Name</th>
                         <th>Email</th>
                         <th>Company</th>
@@ -586,12 +590,16 @@
                     </thead>
                     <tbody>
                     <tr th:if="${#lists.isEmpty(reports)}">
-                        <td colspan="8" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No submissions found</td>
+                        <td colspan="11" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No submissions found</td>
                     </tr>
                     <tr th:each="r : ${reports}">
                         <td th:text="${r.taskId}" style="font-weight: 600;"></td>
                         <td th:text="${r.country}"></td>
+                        <td th:text="${#objects.nullSafe(r.state,'')}"></td>
                         <td th:text="${r.condition}"></td>
+                        <td th:text="${r.modifiedAt != null ? #temporals.format(r.modifiedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                        <td th:text="${r.endAt != null ? #temporals.format(r.endAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                        <td th:text="${r.timeTaken}"></td>
                         <td th:text="${r.contactName}"></td>
                         <td th:text="${r.email}"></td>
                         <td th:text="${r.companyName}"></td>
