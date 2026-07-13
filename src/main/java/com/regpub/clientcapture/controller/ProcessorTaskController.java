@@ -132,25 +132,4 @@ public class ProcessorTaskController {
         }
     }
 
-    @PostMapping("/api/tasks/reopen")
-    public ResponseEntity<?> reopenTaskApi(@RequestParam Long taskId, Authentication authentication) {
-        if (authentication == null || authentication.getAuthorities().stream().noneMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
-            Map<String, Object> resp = new HashMap<>();
-            resp.put("success", false);
-            resp.put("message", "Not authorized");
-            return ResponseEntity.status(403).body(resp);
-        }
-        try {
-            taskService.reopen(taskId);
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("message", "Task reopened successfully");
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Map<String, Object> errorResponse = new HashMap<>();
-            errorResponse.put("success", false);
-            errorResponse.put("message", "Failed to reopen task");
-            return ResponseEntity.badRequest().body(errorResponse);
-        }
-    }
 }

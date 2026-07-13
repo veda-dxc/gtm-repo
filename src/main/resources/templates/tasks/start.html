@@ -223,6 +223,31 @@
     let allEntries = [];
     let taskCompleted = document.getElementById('taskCompleted') ? String(document.getElementById('taskCompleted').value).toLowerCase() === 'true' : false;
 
+        // Reflects the current taskCompleted flag onto the status badge, reopen
+        // button, form fields and save button. Used both on initial page load
+        // (for tasks that were already completed) and after complete/reopen actions.
+        function applyCompletedUiState() {
+            const statusBadge = document.getElementById('taskStatusBadge');
+            const reopenBtn = document.getElementById('reopenBtn');
+            const saveBtn = document.getElementById('saveEntryBtn');
+            const form = document.getElementById('briefForm');
+            if (taskCompleted) {
+                if (statusBadge) {
+                    statusBadge.textContent = 'Completed';
+                    statusBadge.style.display = 'inline-block';
+                }
+                if (reopenBtn) reopenBtn.style.display = isAdmin ? 'inline-block' : 'none';
+                if (saveBtn) saveBtn.style.display = 'none';
+                if (form) form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+            } else {
+                if (statusBadge) statusBadge.style.display = 'none';
+                if (reopenBtn) reopenBtn.style.display = 'none';
+                if (saveBtn) saveBtn.style.display = 'inline-block';
+                if (form) form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = !canEdit);
+            }
+        }
+        applyCompletedUiState();
+
         function toast(message, success) {
             const el = document.createElement('div');
             el.className = 'toast align-items-center text-bg-' + (success ? 'success' : 'danger') + ' border-0';
@@ -566,27 +591,9 @@ function validateContactEmails() {
                     const modal = bootstrap.Modal.getInstance(document.getElementById('confirmCompleteModal'));
                     if (modal) modal.hide();
                     document.getElementById('completeBtn').disabled = true;
-                    // Mark task as completed UI
-                    const statusBadge = document.getElementById('taskStatusBadge');
-                    if (statusBadge) {
-                        statusBadge.textContent = 'Completed';
-                        statusBadge.style.display = 'inline-block';
-                    }
-                    // Show reopen button to admins
-                    const reopenBtn = document.getElementById('reopenBtn');
-                    if (reopenBtn && isAdmin) reopenBtn.style.display = 'inline-block';
-                    // Disable form fields
-                    const form = document.getElementById('briefForm');
-                    if (form) {
-                        form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
-                    }
-                    // Hide Save Entry button
-                    const saveBtn = document.getElementById('saveEntryBtn');
-                    if (saveBtn) {
-                        saveBtn.style.display = 'none';
-                    }
                     // Prevent further edits
                     taskCompleted = true;
+                    applyCompletedUiState();
                     renderRows();
                     toast('Task marked as completed', true);
                 }).catch(function () { toast('Failed to complete task', false); });
@@ -603,13 +610,8 @@ function validateContactEmails() {
                     .then(function () {
                         // Reset UI to editable if processor is assigned
                         taskCompleted = false;
-                        const statusBadge = document.getElementById('taskStatusBadge');
-                        if (statusBadge) { statusBadge.style.display = 'none'; }
-                        const form = document.getElementById('briefForm');
-                        if (form) { form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false); }
-                        const saveBtn = document.getElementById('saveEntryBtn'); if (saveBtn) saveBtn.style.display = 'inline-block';
+                        applyCompletedUiState();
                         document.getElementById('completeBtn').disabled = !canEdit;
-                        if (reopenBtn) reopenBtn.style.display = 'none';
                         renderRows();
                         toast('Task reopened', true);
                     }).catch(function () { toast('Failed to reopen task', false); });
