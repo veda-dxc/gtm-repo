@@ -20,6 +20,18 @@ public class ResearchEntry {
     private String companyName;
     private String companySize;
     private String therapeuticAreas;
+
+    public String getComments() {
+        return comments;
+    }
+
+    public void setComments(String comments) {
+        this.comments = comments;
+    }
+
+    @Column(name = "comments", columnDefinition = "NVARCHAR(MAX)")
+    private String comments;
+
     private String keyRegions;
     // Legacy columns kept temporarily for backward compatibility with existing data/reports.
     private String emailId;

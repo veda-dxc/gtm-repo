@@ -57,6 +57,7 @@ public class ResearchEntryController {
         existing.setCompanyName(entry.getCompanyName());
         existing.setCompanySize(entry.getCompanySize());
         existing.setTherapeuticAreas(entry.getTherapeuticAreas());
+        existing.setComments(entry.getComments());
         existing.setKeyRegions(entry.getKeyRegions());
         // Replace contacts only when the request contains contacts.
         // This preserves existing contacts for the current edit modal, which updates only core profile fields.
