@@ -24,11 +24,14 @@
         <button id="completeBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmCompleteModal" th:disabled="${!editable}">
             <i class="fas fa-check-circle me-2"></i>Complete Task
         </button>
+        <button id="reopenBtn" class="btn btn-outline-secondary ms-2" style="display:none;"><i class="fas fa-undo me-2"></i>Reopen Task</button>
     </div>
 
     <div class="card p-3">
         <input type="hidden" id="taskId" th:value="${taskId}">
         <input type="hidden" id="canEdit" th:value="${editable}">
+        <input type="hidden" id="isAdmin" th:value="${isAdmin}">
+        <input type="hidden" id="taskCompleted" th:value="${taskCompleted}">
         <form id="briefForm">
             <div class="section-title">1. Core Profile</div>
             <div class="row g-2">
@@ -216,8 +219,9 @@
     (function () {
         const taskId = document.getElementById('taskId').value;
         const canEdit = String(document.getElementById('canEdit').value).toLowerCase() === 'true';
-        let allEntries = [];
-        let taskCompleted = false;
+    const isAdmin = document.getElementById('isAdmin') ? String(document.getElementById('isAdmin').value).toLowerCase() === 'true' : false;
+    let allEntries = [];
+    let taskCompleted = document.getElementById('taskCompleted') ? String(document.getElementById('taskCompleted').value).toLowerCase() === 'true' : false;
 
         function toast(message, success) {
             const el = document.createElement('div');
@@ -568,6 +572,9 @@ function validateContactEmails() {
                         statusBadge.textContent = 'Completed';
                         statusBadge.style.display = 'inline-block';
                     }
+                    // Show reopen button to admins
+                    const reopenBtn = document.getElementById('reopenBtn');
+                    if (reopenBtn && isAdmin) reopenBtn.style.display = 'inline-block';
                     // Disable form fields
                     const form = document.getElementById('briefForm');
                     if (form) {
@@ -584,6 +591,30 @@ function validateContactEmails() {
                     toast('Task marked as completed', true);
                 }).catch(function () { toast('Failed to complete task', false); });
         });
+
+        // Reopen handler (admins only)
+        const reopenBtn = document.getElementById('reopenBtn');
+        if (reopenBtn) {
+            reopenBtn.addEventListener('click', function () {
+                if (!isAdmin) { toast('Only admins can reopen tasks', false); return; }
+                if (!confirm('Reopen this completed task?')) return;
+                fetch('/api/tasks/reopen?taskId=' + encodeURIComponent(taskId), {method: 'POST'})
+                    .then(function (r) { if (!r.ok) throw new Error('Reopen failed'); return r.json(); })
+                    .then(function () {
+                        // Reset UI to editable if processor is assigned
+                        taskCompleted = false;
+                        const statusBadge = document.getElementById('taskStatusBadge');
+                        if (statusBadge) { statusBadge.style.display = 'none'; }
+                        const form = document.getElementById('briefForm');
+                        if (form) { form.querySelectorAll('input, select, textarea').forEach(el => el.disabled = false); }
+                        const saveBtn = document.getElementById('saveEntryBtn'); if (saveBtn) saveBtn.style.display = 'inline-block';
+                        document.getElementById('completeBtn').disabled = !canEdit;
+                        if (reopenBtn) reopenBtn.style.display = 'none';
+                        renderRows();
+                        toast('Task reopened', true);
+                    }).catch(function () { toast('Failed to reopen task', false); });
+            });
+        }
 
         loadEntries();
     })();

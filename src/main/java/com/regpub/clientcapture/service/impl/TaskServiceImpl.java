@@ -62,6 +62,20 @@ public class TaskServiceImpl implements TaskService {
     }
 
     @Override
+    public Task reopen(Long taskId) {
+        Task t = taskRepo.findById(taskId).orElseThrow();
+        // If task is assigned, move back to ASSIGNED, otherwise NEW
+        if (t.getAssignedTo() != null) {
+            t.setStatus(TaskStatus.ASSIGNED);
+        } else {
+            t.setStatus(TaskStatus.NEW);
+        }
+        t.setEndAt(null);
+        t.setModifiedAt(java.time.LocalDateTime.now());
+        return taskRepo.save(t);
+    }
+
+    @Override
     public Task unassign(Long taskId) {
         Task t = taskRepo.findById(taskId).orElseThrow();
         t.setAssignedTo(null);
