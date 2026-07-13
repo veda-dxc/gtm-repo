@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
@@ -40,16 +40,17 @@
                     <label class="form-label">Company Size/Type *</label>
                     <select id="companySize" class="form-control" required>
                         <option value="">--Select--</option>
-                        <option value="Micro">Micro</option>
-                        <option value="Small">Small</option>
-                        <option value="Medium">Medium</option>
-                        <option value="MNC">MNC</option>
-                    </select>
+                        <option value="Micro (1-10 employees)">Micro (1-10 employees)</option>
+                        <option value="Small (11-50 employees)">Small (11-50 employees)</option>
+                        <option value="Medium (51-250 employees)">Medium (51-250 employees)</option>
+                        <option value="Global (251+ employees)">Global (251+ employees)</option>
+</select>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Therapeutic Areas *</label>
                     <select id="therapeuticAreas" class="form-control" required>
                         <option value="">--Select--</option>
+                        <option value="Multiple">Multiple</option>
                         <option value="Oncology">Oncology</option>
                         <option value="Hematology">Hematology</option>
                         <option value="Cardiovascular">Cardiovascular</option>
@@ -69,8 +70,8 @@
                         <option value="Ophthalmology">Ophthalmology</option>
                         <option value="Rheumatology">Rheumatology</option>
                         <option value="Urology">Urology</option>
-                        <option value="Reproductive Health / Women's Health">Reproductive Health / Womenâ€™s Health</option>
-                        <option value="Menâ€™s Health">Menâ€™s Health</option>
+                        <option value="Reproductive Health / Women's Health">Reproductive Health / Women's Health</option>
+                        <option value="Men's Health">Men's Health</option>
                         <option value="Pediatrics">Pediatrics</option>
                         <option value="Geriatrics">Geriatrics</option>
                         <option value="Pain / Analgesia">Pain / Analgesia</option>
@@ -127,34 +128,13 @@
                 <i class="fas fa-plus me-1"></i>Add Contact
             </button>
 
-            <div class="section-title">2. Strategic Decision Makers</div>
+                        <div class="section-title">Comments</div>
             <div class="row g-2">
-                <div class="col-md-4"><input id="regOps" class="form-control" placeholder="Regulatory Operations" th:value="${lastEntry != null ? lastEntry.regOps : ''}"></div>
-                <div class="col-md-4"><input id="regAffairs" class="form-control" placeholder="Regulatory Affairs" th:value="${lastEntry != null ? lastEntry.regAffairs : ''}"></div>
-                <div class="col-md-4"><input id="itDigital" class="form-control" placeholder="IT/Digital" th:value="${lastEntry != null ? lastEntry.itDigital : ''}"></div>
+                <div class="col-md-12">
+                    <label class="form-label">Processor Comments</label>
+                    <textarea id="comments" class="form-control" rows="4" placeholder="Enter comments or notes about this processor entry" th:text="${lastEntry != null ? lastEntry.comments : ''}"></textarea>
+                </div>
             </div>
-
-            <div class="section-title">3. Pipeline Triggers</div>
-            <div class="row g-2">
-                <div class="col-md-4"><input id="lateStage" class="form-control" placeholder="Late-Stage Assets" th:value="${lastEntry != null ? lastEntry.lateStage : ''}"></div>
-                <div class="col-md-4"><input id="filingWindows" class="form-control" placeholder="Filing Windows" th:value="${lastEntry != null ? lastEntry.filingWindows : ''}"></div>
-                <div class="col-md-4"><input id="healthAuthority" class="form-control" placeholder="Health Authority Activity" th:value="${lastEntry != null ? lastEntry.healthAuthority : ''}"></div>
-            </div>
-
-            <div class="section-title">4. Technical & Compliance</div>
-            <div class="row g-2">
-                <div class="col-md-4"><input id="ectdVersion" class="form-control" placeholder="eCTD Version" th:value="${lastEntry != null ? lastEntry.ectdVersion : ''}"></div>
-                <div class="col-md-4"><input id="modernizationGoals" class="form-control" placeholder="Modernization Goals" th:value="${lastEntry != null ? lastEntry.modernizationGoals : ''}"></div>
-                <div class="col-md-4"><input id="existingToolset" class="form-control" placeholder="Existing Toolset" th:value="${lastEntry != null ? lastEntry.existingToolset : ''}"></div>
-            </div>
-
-            <div class="section-title">5. Operational Pain Points</div>
-            <div class="row g-2">
-                <div class="col-md-4"><input id="ma" class="form-control" placeholder="Recent M&A" th:value="${lastEntry != null ? lastEntry.ma : ''}"></div>
-                <div class="col-md-4"><input id="leanTeam" class="form-control" placeholder="Lean Team Signals" th:value="${lastEntry != null ? lastEntry.leanTeam : ''}"></div>
-                <div class="col-md-4"><input id="jobPostings" class="form-control" placeholder="Job Postings" th:value="${lastEntry != null ? lastEntry.jobPostings : ''}"></div>
-            </div>
-
             <div class="mt-3 d-flex gap-2">
                 <button id="saveEntryBtn" type="button" class="btn btn-primary" th:disabled="${!editable}"><i class="fas fa-save me-1"></i>Save Entry</button>
                 <a href="/tasks/my" class="btn btn-secondary"><i class="fas fa-times me-1"></i>Close</a>
@@ -190,71 +170,29 @@
 </div>
 
 <div class="modal fade" id="editEntryModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">Edit Entry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Entry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
             <div class="modal-body">
                 <input type="hidden" id="editEntryId">
-                <div class="mb-2"><label class="form-label">Company Name</label><input id="editCompanyName" class="form-control"></div>
-                <div class="mb-2"><label class="form-label">Company Size/Type</label>
-                    <select id="editCompanySize" class="form-control">
-                        <option value="">--Select--</option>
-                        <option value="Small">Small</option>
-                        <option value="Micro">Micro</option>
-                        <option value="Medium">Medium</option>
-                        <option value="MNC">MNC</option>
-                    </select>
+                <div class="section-title">1. Core Profile</div>
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label">Company Name *</label><input id="editCompanyName" class="form-control" required></div>
+                    <div class="col-md-6"><label class="form-label">Company Size/Type *</label><select id="editCompanySize" class="form-control" required></select></div>
+                    <div class="col-md-6"><label class="form-label">Therapeutic Areas *</label><select id="editTherapeuticAreas" class="form-control" required></select></div>
                 </div>
-                <div class="mb-2"><label class="form-label">Therapeutic Areas</label>
-                    <select id="editTherapeuticAreas" class="form-control">
-                        <option value="">--Select--</option>
-                        <option value="Oncology">Oncology</option>
-                        <option value="Hematology">Hematology</option>
-                        <option value="Cardiovascular">Cardiovascular</option>
-                        <option value="Neurology">Neurology</option>
-                        <option value="Psychiatry / Mental Health">Psychiatry / Mental Health</option>
-                        <option value="Immunology">Immunology</option>
-                        <option value="Autoimmune">Autoimmune</option>
-                        <option value="Rare Diseases">Rare Diseases</option>
-                        <option value="Infectious Diseases">Infectious Diseases</option>
-                        <option value="Vaccines">Vaccines</option>
-                        <option value="Respiratory / Pulmonary">Respiratory / Pulmonary</option>
-                        <option value="Endocrinology &amp; Metabolism">Endocrinology &amp; Metabolism</option>
-                        <option value="Renal / Nephrology">Renal / Nephrology</option>
-                        <option value="Gastroenterology">Gastroenterology</option>
-                        <option value="Hepatology">Hepatology</option>
-                        <option value="Dermatology">Dermatology</option>
-                        <option value="Ophthalmology">Ophthalmology</option>
-                        <option value="Rheumatology">Rheumatology</option>
-                        <option value="Urology">Urology</option>
-                        <option value="Reproductive Health / Women's Health">Reproductive Health / Womenâ€™s Health</option>
-                        <option value="Menâ€™s Health">Menâ€™s Health</option>
-                        <option value="Pediatrics">Pediatrics</option>
-                        <option value="Geriatrics">Geriatrics</option>
-                        <option value="Pain / Analgesia">Pain / Analgesia</option>
-                        <option value="Anesthesiology">Anesthesiology</option>
-                        <option value="Allergy">Allergy</option>
-                        <option value="Addiction / Substance Use">Addiction / Substance Use</option>
-                        <option value="Dental / Oral Health">Dental / Oral Health</option>
-                        <option value="Musculoskeletal / Orthopedics">Musculoskeletal / Orthopedics</option>
-                        <option value="Genetic Diseases / Gene Therapy">Genetic Diseases / Gene Therapy</option>
-                        <option value="Cell &amp; Gene Therapy">Cell &amp; Gene Therapy</option>
-                        <option value="Inflammation">Inflammation</option>
-                        <option value="Metabolic Bone Disease">Metabolic Bone Disease</option>
-                        <option value="Medical Imaging / Diagnostics">Medical Imaging / Diagnostics</option>
-                        <option value="Pharmacology / Toxicology">Pharmacology / Toxicology</option>
-                        <option value="Nutrition">Nutrition</option>
-                        <option value="Traditional / Alternative Medicine">Traditional / Alternative Medicine</option>
-                        <option value="Virology">Virology</option>
-                        <option value="Microbiome">Microbiome</option>
-                        <option value="Healthy Volunteers / Phase I">Healthy Volunteers / Phase I</option>
-                        <option value="Other">Other</option>
-</select>
-                </div>
+                <div class="section-title">Contact Details</div>
+                <div id="editContactsContainer"></div>
+                <button type="button" id="addEditContactBtn" class="btn btn-outline-primary btn-sm mt-1"><i class="fas fa-plus me-1"></i>Add Contact</button>
+                <div class="section-title">Comments</div>
+                <div class="row g-2"><div class="col-md-12"><label class="form-label">Processor Comments</label><textarea id="editComments" class="form-control" rows="4" placeholder="Enter comments or notes about this processor entry"></textarea></div></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+                <button type="button" id="saveEditBtn" class="btn btn-primary">Save Changes</button>
             </div>
         </div>
     </div>
@@ -488,27 +426,13 @@ function validateContactEmails() {
         }
 
         function payloadFromForm() {
-            const contacts = collectContacts();
-            const firstContact = contacts.length > 0 ? contacts[0] : {};
             return {
                 companyName: document.getElementById('companyName').value,
                 companySize: document.getElementById('companySize').value,
                 therapeuticAreas: document.getElementById('therapeuticAreas').value,
-                emailId: firstContact.emailId || '',
-                phoneNo: firstContact.phoneNo || '',
-                contacts: contacts,
-                regOps: document.getElementById('regOps').value,
-                regAffairs: document.getElementById('regAffairs').value,
-                itDigital: document.getElementById('itDigital').value,
-                lateStage: document.getElementById('lateStage').value,
-                filingWindows: document.getElementById('filingWindows').value,
-                healthAuthority: document.getElementById('healthAuthority').value,
-                ectdVersion: document.getElementById('ectdVersion').value,
-                modernizationGoals: document.getElementById('modernizationGoals').value,
-                existingToolset: document.getElementById('existingToolset').value,
-                ma: document.getElementById('ma').value,
-                leanTeam: document.getElementById('leanTeam').value,
-                jobPostings: document.getElementById('jobPostings').value
+                comments: document.getElementById('comments') ? document.getElementById('comments').value : '',
+                emailId: document.getElementById('emailId').value,
+                phoneNo: document.getElementById('phoneNo').value
             };
         }
 
@@ -539,15 +463,49 @@ function validateContactEmails() {
                   toast('Entry saved', true);
               }).catch(function () { toast('Failed to save entry', false); });
         }
-
+        function copySelectOptions(sourceId, targetId, selectedValue) {
+            const source = document.getElementById(sourceId);
+            const target = document.getElementById(targetId);
+            if (!source || !target) return;
+            target.innerHTML = source.innerHTML;
+            target.value = selectedValue || '';
+        }
+        function getContactsForEdit(entry) {
+            if (entry && Array.isArray(entry.contacts) && entry.contacts.length > 0) return entry.contacts;
+            if (entry && (entry.emailId || entry.phoneNo)) return [{contactName:'Primary Contact', emailId:entry.emailId, phoneNo:entry.phoneNo, linkedInId:''}];
+            return [{}];
+        }
+        function createEditContactRow(contact) {
+            const row = document.createElement('div');
+            row.className = 'contact-row edit-contact-row';
+            row.innerHTML = '<div class="row g-2 align-items-end">' +
+                '<div class="col-md-3"><label class="form-label">Name</label><input class="form-control edit-contact-name" placeholder="Contact name"></div>' +
+                '<div class="col-md-3"><label class="form-label">Email</label><input type="email" class="form-control edit-contact-email" placeholder="Email ID"></div>' +
+                '<div class="col-md-2"><label class="form-label">Phone</label><input class="form-control edit-contact-phone" placeholder="Phone number"></div>' +
+                '<div class="col-md-3"><label class="form-label">LinkedIn</label><input class="form-control edit-contact-linkedin" placeholder="LinkedIn ID / URL"></div>' +
+                '<div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger remove-edit-contact-btn"><i class="fas fa-trash"></i></button></div>' +
+                '</div>';
+            row.querySelector('.edit-contact-name').value = contact && contact.contactName ? contact.contactName : '';
+            row.querySelector('.edit-contact-email').value = contact && contact.emailId ? contact.emailId : '';
+            row.querySelector('.edit-contact-phone').value = contact && contact.phoneNo ? contact.phoneNo : '';
+            row.querySelector('.edit-contact-linkedin').value = contact && contact.linkedInId ? contact.linkedInId : '';
+            row.querySelector('.remove-edit-contact-btn').addEventListener('click', function(){ removeEditContactRow(row); });
+            return row;
+        }
+        function refreshEditContactRemoveButtons(){ const rows=document.querySelectorAll('#editContactsContainer .edit-contact-row'); rows.forEach(function(row){ const btn=row.querySelector('.remove-edit-contact-btn'); if(btn) btn.style.display=rows.length > 1 ? 'block' : 'none'; }); }
+        function addEditContactRow(contact){ const c=document.getElementById('editContactsContainer'); if(!c) return; c.appendChild(createEditContactRow(contact || {})); refreshEditContactRemoveButtons(); }
+        function removeEditContactRow(row){ const c=document.getElementById('editContactsContainer'); if(c && c.querySelectorAll('.edit-contact-row').length > 1){ row.remove(); refreshEditContactRemoveButtons(); } }
+        function resetEditContacts(contacts){ const c=document.getElementById('editContactsContainer'); if(!c) return; c.innerHTML=''; (contacts && contacts.length ? contacts : [{}]).forEach(function(contact){ addEditContactRow(contact); }); refreshEditContactRemoveButtons(); }
+        function collectEditContacts(){ return Array.from(document.querySelectorAll('#editContactsContainer .edit-contact-row')).map(function(row){ return { contactName: row.querySelector('.edit-contact-name').value.trim(), emailId: row.querySelector('.edit-contact-email').value.trim(), phoneNo: row.querySelector('.edit-contact-phone').value.trim(), linkedInId: row.querySelector('.edit-contact-linkedin').value.trim() }; }).filter(function(c){ return c.contactName || c.emailId || c.phoneNo || c.linkedInId; }); }
         function openEdit(entry) {
             document.getElementById('editEntryId').value = entry.id;
             document.getElementById('editCompanyName').value = entry.companyName || '';
-            document.getElementById('editCompanySize').value = entry.companySize || '';
-            document.getElementById('editTherapeuticAreas').value = entry.therapeuticAreas || '';
+            copySelectOptions('companySize', 'editCompanySize', entry.companySize || '');
+            copySelectOptions('therapeuticAreas', 'editTherapeuticAreas', entry.therapeuticAreas || '');
+            document.getElementById('editComments').value = entry.comments || '';
+            resetEditContacts(getContactsForEdit(entry));
             new bootstrap.Modal(document.getElementById('editEntryModal')).show();
         }
-
         function deleteEntry(entryId) {
             if (!canEdit) {
                 toast('Only the assigned processor can modify this form', false);
@@ -580,29 +538,18 @@ function validateContactEmails() {
             btn.addEventListener('click', function () { removeContactRow(btn.closest('.contact-row')); });
         });
         refreshContactRemoveButtons();
-
         document.getElementById('saveEditBtn').addEventListener('click', function () {
-            if (!canEdit) {
-                toast('Only the assigned processor can modify this form', false);
-                return;
-            }
             const entryId = document.getElementById('editEntryId').value;
-            const payload = {
-                companyName: document.getElementById('editCompanyName').value,
-                companySize: document.getElementById('editCompanySize').value,
-                therapeuticAreas: document.getElementById('editTherapeuticAreas').value
-            };
-            fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries/' + entryId, {
-                method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
-            }).then(function (r) { if (!r.ok) throw new Error('Update failed'); return r.json(); })
-              .then(function (updated) {
-                  allEntries = allEntries.map(function (e) { return e.id === updated.id ? updated : e; });
-                  renderRows();
-                  renderEmailPanel();
-                  bootstrap.Modal.getInstance(document.getElementById('editEntryModal')).hide();
-                  toast('Entry updated', true);
-              }).catch(function () { toast('Failed to update entry', false); });
+            const contacts = collectEditContacts();
+            const firstContact = contacts.length > 0 ? contacts[0] : {};
+            const payload = { companyName: document.getElementById('editCompanyName').value, companySize: document.getElementById('editCompanySize').value, therapeuticAreas: document.getElementById('editTherapeuticAreas').value, comments: document.getElementById('editComments').value, emailId: firstContact.emailId || '', phoneNo: firstContact.phoneNo || '', contacts: contacts };
+            fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries/' + encodeURIComponent(entryId), { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+              .then(function(r){ if(!r.ok) throw new Error('Update failed'); return r.json(); })
+              .then(function(updated){ allEntries = allEntries.map(function(e){ return e.id === updated.id ? updated : e; }); renderRows(); renderEmailPanel(); bootstrap.Modal.getInstance(document.getElementById('editEntryModal')).hide(); toast('Entry updated', true); })
+              .catch(function(){ toast('Failed to update entry', false); });
         });
+        const addEditContactButton = document.getElementById('addEditContactBtn');
+        if (addEditContactButton) addEditContactButton.addEventListener('click', function(){ addEditContactRow({}); });
 
         document.getElementById('confirmCompleteBtn').addEventListener('click', function () {
             if (!canEdit) {
@@ -644,5 +591,6 @@ function validateContactEmails() {
 
 </body>
 </html>
+
 
 
