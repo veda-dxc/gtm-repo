@@ -461,7 +461,55 @@
             </div>
         </div>
 
-        <!-- Entries entered by selected processor (visible when processor selected) -->
+        <!-- Completed Task List (admin can reopen) -->
+        <div class="card p-4">
+            <h4><i class="fas fa-clipboard-check"></i>Completed Tasks</h4>
+            <div style="overflow-x: auto;">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Country</th>
+                        <th>State</th>
+                        <th>Condition</th>
+                        <th>Status</th>
+                        <th>Assigned To</th>
+                        <th>Assigned At</th>
+                        <th>Modified At</th>
+                        <th>End At</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(completedTasks)}">
+                        <td colspan="10" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No completed tasks found</td>
+                    </tr>
+                    <tr th:each="t : ${completedTasks}">
+                        <td th:text="${t.id}" style="font-weight: 600;"></td>
+                        <td th:text="${t.country}"></td>
+                        <td th:text="${#objects.nullSafe(t.state, '')}"></td>
+                        <td th:text="${t.condition}"></td>
+                        <td>
+                            <span class="badge badge-secondary"><i class="fas fa-check-double me-1"></i>FINISHED</span>
+                        </td>
+                        <td th:text="${t.assignedTo != null ? t.assignedTo.fullName : 'Not Assigned'}"></td>
+                        <td th:text="${t.assignedAt != null ? #temporals.format(t.assignedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                        <td th:text="${t.modifiedAt != null ? #temporals.format(t.modifiedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                        <td th:text="${t.endAt != null ? #temporals.format(t.endAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                        <td>
+                            <form method="post" th:action="@{/reports/tasks/reopen}" style="display:inline-block;"
+                                  onsubmit="return confirm('Reopen this completed task?');">
+                                <input type="hidden" name="taskId" th:value="${t.id}" />
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-undo me-1"></i>Reopen</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
         <div th:if="${entriesByProcessor != null}" class="card p-4">
             <h4><i class="fas fa-file-signature"></i>Entries by Selected Processor</h4>
             <p class="text-muted mb-3" th:if="${selectedProcessor != null}" th:text="${selectedProcessor.fullName + ' (' + selectedProcessor.email + ')'}"></p>

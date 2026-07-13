@@ -62,19 +62,24 @@ public class ReportViewController {
             reportsPage = reportService.getAllSubmissions(page, size);
         }
 
-        List<Task> allTasks = taskService.getAll().stream()
+        List<Task> everyTask = taskService.getAll();
+        List<Task> activeAll = everyTask.stream()
                 .filter(t -> t.getStatus() != com.regpub.clientcapture.enums.TaskStatus.FINISHED)
                 .collect(Collectors.toList());
-        List<Task> filteredTasks = allTasks;
+        List<Task> completedAll = everyTask.stream()
+                .filter(t -> t.getStatus() == com.regpub.clientcapture.enums.TaskStatus.FINISHED)
+                .collect(Collectors.toList());
+
+        List<Task> filteredTasks = activeAll;
+        List<Task> completedTasks = completedAll;
         if (processorId != null) {
-            filteredTasks = allTasks.stream()
+            filteredTasks = activeAll.stream()
+                    .filter(t -> t.getAssignedTo() != null && processorId.equals(t.getAssignedTo().getId()))
+                    .collect(Collectors.toList());
+            completedTasks = completedAll.stream()
                     .filter(t -> t.getAssignedTo() != null && processorId.equals(t.getAssignedTo().getId()))
                     .collect(Collectors.toList());
         }
-
-        List<Task> completedTasks = filteredTasks.stream()
-                .filter(t -> t.getStatus() != null && "FINISHED".equalsIgnoreCase(String.valueOf(t.getStatus())))
-                .collect(Collectors.toList());
 
         List<User> processors = userService.all().stream()
                 .filter(u -> u.getRole() != null && "PROCESSOR".equalsIgnoreCase(u.getRole()))
@@ -144,6 +149,12 @@ public class ReportViewController {
     @PostMapping("/tasks/cancel")
     public String cancelTask(@RequestParam Long taskId) {
         taskService.unassign(taskId);
+        return "redirect:/reports";
+    }
+
+    @PostMapping("/tasks/reopen")
+    public String reopenTask(@RequestParam Long taskId) {
+        taskService.reopen(taskId);
         return "redirect:/reports";
     }
 }
