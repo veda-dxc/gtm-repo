@@ -56,10 +56,16 @@
                     <th>Status</th>
                     <th class="contacts-cell">Contacts</th>
                     <th>Created At</th>
+                    <th>Country</th>
+                    <th>State</th>
+                    <th>Condition</th>
+                    <th>Modified At</th>
+                    <th>Completed At</th>
+                    <th>Time Taken</th>
                 </tr>
                 </thead>
                 <tbody id="reportRows">
-                <tr><td colspan="9" class="text-center text-muted">No data loaded.</td></tr>
+                <tr><td colspan="15" class="text-center text-muted">No data loaded.</td></tr>
                 </tbody>
             </table>
         </div>
@@ -127,7 +133,7 @@
         currentRows = rows || [];
         const body = document.getElementById('reportRows');
         if (!rows || rows.length === 0) {
-            body.innerHTML = '<tr><td colspan="9" class="text-center text-muted">No entries found.</td></tr>';
+            body.innerHTML = '<tr><td colspan="15" class="text-center text-muted">No entries found.</td></tr>';
             return;
         }
         body.innerHTML = rows.map(function (row) {
@@ -143,6 +149,12 @@
                 '<td><span class="badge status-badge ' + statusClass(status) + '">' + escapeHtml(status || 'N/A') + '</span></td>' +
                 '<td class="contacts-cell">' + renderContacts(row.contacts) + '</td>' +
                 '<td>' + escapeHtml(formatDate(row.createdAt)) + '</td>' +
+                '<td>' + escapeHtml(row.country || '') + '</td>' +
+                '<td>' + escapeHtml(row.state || '') + '</td>' +
+                '<td>' + escapeHtml(row.condition || '') + '</td>' +
+                '<td>' + escapeHtml(formatDate(row.modifiedAt)) + '</td>' +
+                '<td>' + escapeHtml(formatDate(row.endAt)) + '</td>' +
+                '<td>' + escapeHtml(row.timeTaken || '') + '</td>' +
                 '</tr>';
         }).join('');
     }
@@ -220,7 +232,13 @@
                 taskId: row.taskId || '',
                 taskStatus: row.taskStatus || '',
                 contacts: contactsToText(row.contacts),
-                createdAt: formatDate(row.createdAt)
+                createdAt: formatDate(row.createdAt),
+                country: row.country || '',
+                state: row.state || '',
+                condition: row.condition || '',
+                modifiedAt: formatDate(row.modifiedAt),
+                endAt: formatDate(row.endAt),
+                timeTaken: row.timeTaken || ''
             };
         });
     }
@@ -240,7 +258,7 @@
         document.getElementById('loadingMessage').style.display = 'block';
         fetchRowsForExport()
             .then(function (rows) {
-                const headers = ['Entry ID', 'Company', 'Company Size', 'Therapeutic Area', 'Processor', 'Task ID', 'Status', 'Contacts', 'Created At'];
+                const headers = ['Entry ID', 'Company', 'Company Size', 'Therapeutic Area', 'Processor', 'Task ID', 'Status', 'Contacts', 'Created At', 'Country', 'State', 'Condition', 'Modified At', 'Completed At', 'Time Taken'];
                 const exportRows = rowsToExportArray(rows);
                 const csvLines = [headers.map(csvEscape).join(',')];
                 exportRows.forEach(function (row) {
@@ -253,7 +271,13 @@
                         row.taskId,
                         row.taskStatus,
                         row.contacts,
-                        row.createdAt
+                        row.createdAt,
+                        row.country,
+                        row.state,
+                        row.condition,
+                        row.modifiedAt,
+                        row.endAt,
+                        row.timeTaken
                     ].map(csvEscape).join(','));
                 });
                 downloadBlob('\ufeff' + csvLines.join('\n'), 'text/csv;charset=utf-8;', getExportFileName('csv'));
@@ -273,7 +297,7 @@
             .then(function (rows) {
                 const exportRows = rowsToExportArray(rows);
                 let table = '<table border="1"><thead><tr>' +
-                    '<th>Entry ID</th><th>Company</th><th>Company Size</th><th>Therapeutic Area</th><th>Processor</th><th>Task ID</th><th>Status</th><th>Contacts</th><th>Created At</th>' +
+                    '<th>Entry ID</th><th>Company</th><th>Company Size</th><th>Therapeutic Area</th><th>Processor</th><th>Task ID</th><th>Status</th><th>Contacts</th><th>Created At</th><th>Country</th><th>State</th><th>Condition</th><th>Modified At</th><th>Completed At</th><th>Time Taken</th>' +
                     '</tr></thead><tbody>';
                 exportRows.forEach(function (row) {
                     table += '<tr>' +
@@ -286,6 +310,12 @@
                         '<td>' + escapeHtml(row.taskStatus) + '</td>' +
                         '<td>' + escapeHtml(row.contacts) + '</td>' +
                         '<td>' + escapeHtml(row.createdAt) + '</td>' +
+                        '<td>' + escapeHtml(row.country) + '</td>' +
+                        '<td>' + escapeHtml(row.state) + '</td>' +
+                        '<td>' + escapeHtml(row.condition) + '</td>' +
+                        '<td>' + escapeHtml(row.modifiedAt) + '</td>' +
+                        '<td>' + escapeHtml(row.endAt) + '</td>' +
+                        '<td>' + escapeHtml(row.timeTaken) + '</td>' +
                         '</tr>';
                 });
                 table += '</tbody></table>';
