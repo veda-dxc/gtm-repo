@@ -66,4 +66,12 @@ public class ReportController {
 
         return new ResponseEntity<>(data, HttpStatus.OK);
     }
+
+    @GetMapping
+    public PageResponse<ProcessorEntryReportResponse> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<ProcessorEntryReportResponse> result = researchEntryService.getProcessorEntryReports(page, size);
+        return PageResponse.from(result);
+    }
 }

@@ -14,6 +14,12 @@ public class ProcessorEntryReportResponse {
     private String taskStatus;
     private LocalDateTime createdAt;
     private List<String> contacts;
+    private String country;
+    private String state;
+    private String condition;
+    private LocalDateTime modifiedAt;
+    private LocalDateTime endAt;
+    private String timeTaken;
 
     public Long getEntryId() { return entryId; }
     public void setEntryId(Long entryId) { this.entryId = entryId; }
@@ -44,4 +50,22 @@ public class ProcessorEntryReportResponse {
 
     public List<String> getContacts() { return contacts; }
     public void setContacts(List<String> contacts) { this.contacts = contacts; }
+
+    public String getCountry() { return country; }
+    public void setCountry(String country) { this.country = country; }
+
+    public String getState() { return state; }
+    public void setState(String state) { this.state = state; }
+
+    public String getCondition() { return condition; }
+    public void setCondition(String condition) { this.condition = condition; }
+
+    public LocalDateTime getModifiedAt() { return modifiedAt; }
+    public void setModifiedAt(LocalDateTime modifiedAt) { this.modifiedAt = modifiedAt; }
+
+    public LocalDateTime getEndAt() { return endAt; }
+    public void setEndAt(LocalDateTime endAt) { this.endAt = endAt; }
+
+    public String getTimeTaken() { return timeTaken; }
+    public void setTimeTaken(String timeTaken) { this.timeTaken = timeTaken; }
 }

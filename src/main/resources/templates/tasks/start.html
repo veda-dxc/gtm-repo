@@ -21,10 +21,13 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="mb-0"><i class="fas fa-briefcase me-2 text-primary"></i>Pharma Prospect Research Brief</h3>
         <span id="taskStatusBadge" class="badge bg-success ms-2" style="display:none;"></span>
-        <button id="completeBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmCompleteModal" th:disabled="${!editable}">
+        <button id="completeBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmCompleteModal"
+                th:disabled="${!editable}">
             <i class="fas fa-check-circle me-2"></i>Complete Task
         </button>
-        <button id="reopenBtn" class="btn btn-outline-secondary ms-2" style="display:none;"><i class="fas fa-undo me-2"></i>Reopen Task</button>
+        <button id="reopenBtn" class="btn btn-outline-secondary ms-2" style="display:none;"><i
+                class="fas fa-undo me-2"></i>Reopen Task
+        </button>
     </div>
 
     <div class="card p-3">
@@ -37,7 +40,8 @@
             <div class="row g-2">
                 <div class="col-md-6">
                     <label class="form-label">Company Name *</label>
-                    <input id="companyName" class="form-control" required th:value="${lastEntry != null ? lastEntry.companyName : ''}">
+                    <input id="companyName" class="form-control" required
+                           th:value="${lastEntry != null ? lastEntry.companyName : ''}">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Company Size/Type *</label>
@@ -47,7 +51,7 @@
                         <option value="Small (11-50 employees)">Small (11-50 employees)</option>
                         <option value="Medium (51-250 employees)">Medium (51-250 employees)</option>
                         <option value="Global (251+ employees)">Global (251+ employees)</option>
-</select>
+                    </select>
                 </div>
                 <div class="col-md-6">
                     <label class="form-label">Therapeutic Areas *</label>
@@ -73,7 +77,8 @@
                         <option value="Ophthalmology">Ophthalmology</option>
                         <option value="Rheumatology">Rheumatology</option>
                         <option value="Urology">Urology</option>
-                        <option value="Reproductive Health / Women's Health">Reproductive Health / Women's Health</option>
+                        <option value="Reproductive Health / Women's Health">Reproductive Health / Women's Health
+                        </option>
                         <option value="Men's Health">Men's Health</option>
                         <option value="Pediatrics">Pediatrics</option>
                         <option value="Geriatrics">Geriatrics</option>
@@ -95,7 +100,7 @@
                         <option value="Microbiome">Microbiome</option>
                         <option value="Healthy Volunteers / Phase I">Healthy Volunteers / Phase I</option>
                         <option value="Other">Other</option>
-</select>
+                    </select>
                 </div>
             </div>
 
@@ -109,18 +114,21 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Email</label>
-                            <input type="email" class="form-control contact-email" placeholder="Email ID" th:value="${lastEntry != null ? lastEntry.emailId : ''}">
+                            <input type="email" class="form-control contact-email" placeholder="Email ID"
+                                   th:value="${lastEntry != null ? lastEntry.emailId : ''}">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label">Phone</label>
-                            <input class="form-control contact-phone" placeholder="Phone number" th:value="${lastEntry != null ? lastEntry.phoneNo : ''}">
+                            <input class="form-control contact-phone" placeholder="Phone number"
+                                   th:value="${lastEntry != null ? lastEntry.phoneNo : ''}">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">LinkedIn</label>
                             <input class="form-control contact-linkedin" placeholder="LinkedIn ID / URL">
                         </div>
                         <div class="col-md-1 d-grid">
-                            <button type="button" class="btn btn-outline-danger remove-contact-btn" style="display:none;">
+                            <button type="button" class="btn btn-outline-danger remove-contact-btn"
+                                    style="display:none;">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -131,15 +139,19 @@
                 <i class="fas fa-plus me-1"></i>Add Contact
             </button>
 
-                        <div class="section-title">Comments</div>
+            <div class="section-title">Comments</div>
             <div class="row g-2">
                 <div class="col-md-12">
                     <label class="form-label">Processor Comments</label>
-                    <textarea id="comments" class="form-control" rows="4" placeholder="Enter comments or notes about this processor entry" th:text="${lastEntry != null ? lastEntry.comments : ''}"></textarea>
+                    <textarea id="comments" class="form-control" rows="4"
+                              placeholder="Enter comments or notes about this processor entry"
+                              th:text="${lastEntry != null ? lastEntry.comments : ''}"></textarea>
                 </div>
             </div>
             <div class="mt-3 d-flex gap-2">
-                <button id="saveEntryBtn" type="button" class="btn btn-primary" th:disabled="${!editable}"><i class="fas fa-save me-1"></i>Save Entry</button>
+                <button id="saveEntryBtn" type="button" class="btn btn-primary" th:disabled="${!editable}"><i
+                        class="fas fa-save me-1"></i>Save Entry
+                </button>
                 <a href="/tasks/my" class="btn btn-secondary"><i class="fas fa-times me-1"></i>Close</a>
             </div>
         </form>
@@ -183,15 +195,25 @@
                 <input type="hidden" id="editEntryId">
                 <div class="section-title">1. Core Profile</div>
                 <div class="row g-2">
-                    <div class="col-md-6"><label class="form-label">Company Name *</label><input id="editCompanyName" class="form-control" required></div>
-                    <div class="col-md-6"><label class="form-label">Company Size/Type *</label><select id="editCompanySize" class="form-control" required></select></div>
-                    <div class="col-md-6"><label class="form-label">Therapeutic Areas *</label><select id="editTherapeuticAreas" class="form-control" required></select></div>
+                    <div class="col-md-6"><label class="form-label">Company Name *</label><input id="editCompanyName"
+                                                                                                 class="form-control"
+                                                                                                 required></div>
+                    <div class="col-md-6"><label class="form-label">Company Size/Type *</label><select
+                            id="editCompanySize" class="form-control" required></select></div>
+                    <div class="col-md-6"><label class="form-label">Therapeutic Areas *</label><select
+                            id="editTherapeuticAreas" class="form-control" required></select></div>
                 </div>
                 <div class="section-title">Contact Details</div>
                 <div id="editContactsContainer"></div>
-                <button type="button" id="addEditContactBtn" class="btn btn-outline-primary btn-sm mt-1"><i class="fas fa-plus me-1"></i>Add Contact</button>
+                <button type="button" id="addEditContactBtn" class="btn btn-outline-primary btn-sm mt-1"><i
+                        class="fas fa-plus me-1"></i>Add Contact
+                </button>
                 <div class="section-title">Comments</div>
-                <div class="row g-2"><div class="col-md-12"><label class="form-label">Processor Comments</label><textarea id="editComments" class="form-control" rows="4" placeholder="Enter comments or notes about this processor entry"></textarea></div></div>
+                <div class="row g-2">
+                    <div class="col-md-12"><label class="form-label">Processor Comments</label><textarea
+                            id="editComments" class="form-control" rows="4"
+                            placeholder="Enter comments or notes about this processor entry"></textarea></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -204,7 +226,9 @@
 <div class="modal fade" id="confirmCompleteModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header"><h5 class="modal-title">Confirm Completion</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header"><h5 class="modal-title">Confirm Completion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
             <div class="modal-body">Mark this task as completed?</div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -454,16 +478,24 @@ function validateContactEmails() {
             addContactRow({});
         }
 
-        function payloadFromForm() {
-            return {
-                companyName: document.getElementById('companyName').value,
-                companySize: document.getElementById('companySize').value,
-                therapeuticAreas: document.getElementById('therapeuticAreas').value,
-                comments: document.getElementById('comments') ? document.getElementById('comments').value : '',
-                emailId: document.getElementById('emailId').value,
-                phoneNo: document.getElementById('phoneNo').value
-            };
-        }
+   function payloadFromForm() {
+
+        const contacts = collectContacts();
+        const firstContact = contacts.length > 0 ? contacts[0] : {};
+
+        return {
+            companyName: document.getElementById('companyName').value,
+            companySize: document.getElementById('companySize').value,
+            therapeuticAreas: document.getElementById('therapeuticAreas').value,
+            comments: document.getElementById('comments')
+                ? document.getElementById('comments').value : '',
+
+            emailId: firstContact.emailId || '',
+            phoneNo: firstContact.phoneNo || '',
+
+            contacts: contacts
+        };
+}
 
         function saveEntry() {
             if (!canEdit) {
@@ -482,7 +514,15 @@ function validateContactEmails() {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(payloadFromForm())
-            }).then(function (r) { return r.json(); })
+            }).then(function (r) {
+                if (!r.ok) {
+                    return r.text().then(function (text) {
+                        toast('Failed to save entry: ' + (text || r.statusText), false);
+                        throw new Error(text || r.statusText);
+                    });
+                }
+                return r.json();
+            })
               .then(function (saved) {
                   allEntries.push(saved);
                   renderRows();
@@ -490,7 +530,11 @@ function validateContactEmails() {
                   document.getElementById('briefForm').reset();
                   resetContactRows();
                   toast('Entry saved', true);
-              }).catch(function () { toast('Failed to save entry', false); });
+              }).catch(function (err) {
+                  console.error('Save entry error', err);
+                  // If error came without a specific toast (e.g., network), show generic message
+                  toast('Failed to save entry', false);
+              });
         }
         function copySelectOptions(sourceId, targetId, selectedValue) {
             const source = document.getElementById(sourceId);

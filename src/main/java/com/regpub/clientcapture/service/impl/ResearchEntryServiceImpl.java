@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import java.time.Duration;
+import java.time.LocalDateTime;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +58,8 @@ public class ResearchEntryServiceImpl implements ResearchEntryService {
     @Override
     public Page<ProcessorEntryReportResponse> getProcessorEntryReports(int page, int size) {
         int safePage = Math.max(page, 0);
-        int safeSize = size <= 0 ? 10 : Math.min(size, 100);
-
+//        int safeSize = size <= 0 ? 10 : Math.min(size, 100);
+        int safeSize = size <= 0 ? 10 : size;
         // Repository method name already contains OrderByCreatedAtDesc.
         // Therefore the Pageable must not add another createdAt ordering.
         Pageable pageable = PageRequest.of(safePage, safeSize);
@@ -77,6 +79,18 @@ public class ResearchEntryServiceImpl implements ResearchEntryService {
         if (entry.getTask() != null) {
             response.setTaskId(entry.getTask().getId());
             response.setTaskStatus(entry.getTask().getStatus() != null ? String.valueOf(entry.getTask().getStatus()) : "");
+            // New fields from Task
+            response.setCountry(entry.getTask().getCountry());
+            response.setState(entry.getTask().getState());
+            response.setCondition(entry.getTask().getCondition());
+            response.setModifiedAt(entry.getTask().getModifiedAt());
+            response.setEndAt(entry.getTask().getEndAt());
+            // compute time taken if possible
+            LocalDateTime assignedAt = entry.getTask().getAssignedAt();
+            LocalDateTime endAt = entry.getTask().getEndAt();
+            if (assignedAt != null && endAt != null) {
+                response.setTimeTaken(formatDuration(assignedAt, endAt));
+            }
         }
 
         User processor = entry.getCreatedBy();
@@ -107,6 +121,18 @@ public class ResearchEntryServiceImpl implements ResearchEntryService {
         }
         response.setContacts(contactDetails);
         return response;
+    }
+
+    private String formatDuration(LocalDateTime start, LocalDateTime end) {
+        Duration d = Duration.between(start, end);
+        long days = d.toDays();
+        long hours = d.toHours() % 24;
+        long minutes = d.toMinutes() % 60;
+        StringBuilder sb = new StringBuilder();
+        if (days > 0) sb.append(days).append("d ");
+        if (hours > 0) sb.append(hours).append("h ");
+        if (minutes > 0 || sb.length() == 0) sb.append(minutes).append("m");
+        return sb.toString().trim();
     }
 
     private boolean hasText(String value) {
