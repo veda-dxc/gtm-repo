@@ -2,6 +2,7 @@ package com.regpub.clientcapture.controller;
 
 import com.regpub.clientcapture.entity.User;
 import com.regpub.clientcapture.service.UserService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +13,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminUserController {
 
     private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
 
-    public AdminUserController(UserService userService) {
+    public AdminUserController(UserService userService, PasswordEncoder passwordEncoder) {
         this.userService = userService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping
@@ -38,11 +41,16 @@ public class AdminUserController {
     public String update(@RequestParam Long id,
                          @RequestParam String fullName,
                          @RequestParam String role,
+                         @RequestParam(required = false) String newPassword,
                          RedirectAttributes ra) {
         try {
             User existing = userService.findById(id);
             existing.setFullName(fullName);
             existing.setRole(role);
+            // Update password only if a new one is provided
+            if (newPassword != null && !newPassword.trim().isEmpty()) {
+                existing.setPassword(passwordEncoder.encode(newPassword.trim()));
+            }
             userService.update(existing);
             ra.addFlashAttribute("success", "User updated successfully.");
         } catch (Exception ex) {

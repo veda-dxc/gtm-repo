@@ -43,8 +43,25 @@ public class ProcessorTaskController {
 
     @GetMapping("/my")
     public String myTasks(Authentication authentication, Model model) {
-        List<Task> tasks = taskService.findAllActive();
-        model.addAttribute("tasks", tasks);
+        String currentEmail = authentication != null ? authentication.getName() : null;
+        User currentUser = currentEmail != null
+                ? userRepository.findByEmailIgnoreCase(currentEmail).orElse(null)
+                : null;
+
+        List<Task> myTasks = currentEmail != null
+                ? taskService.findByAssignedUserEmail(currentEmail)
+                : java.util.Collections.emptyList();
+
+        List<Task> otherTasks = currentEmail != null
+                ? taskService.findAllActive().stream()
+                .filter(t -> t.getAssignedTo() == null
+                        || !t.getAssignedTo().getEmail().equalsIgnoreCase(currentEmail))
+                .toList()
+                : taskService.findAllActive();
+
+        model.addAttribute("tasks", myTasks);
+        model.addAttribute("otherTasks", otherTasks);
+        model.addAttribute("currentUser", currentUser);
         return "tasks/my";
     }
 
@@ -88,6 +105,7 @@ public class ProcessorTaskController {
             taskService.start(taskId, u.getId());
         }
 
+        model.addAttribute("task", task);
         model.addAttribute("taskId", taskId);
         model.addAttribute("editable", editable);
         boolean isAdmin = authentication.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
@@ -117,6 +135,13 @@ public class ProcessorTaskController {
     @PostMapping("/api/tasks/complete")
     public ResponseEntity<?> completeTaskApi(@RequestParam Long taskId, Authentication authentication) {
         try {
+            List<ResearchEntry> entries = researchEntryService.findByTaskId(taskId);
+            if (entries == null || entries.isEmpty()) {
+                Map<String, Object> validationResponse = new HashMap<>();
+                validationResponse.put("success", false);
+                validationResponse.put("message", "Add at least one entry in the Entry List before completing this task");
+                return ResponseEntity.badRequest().body(validationResponse);
+            }
             // mark task as completed
             taskService.complete(taskId);
             // return success response without redirecting - client stays on form page
@@ -127,7 +152,7 @@ public class ProcessorTaskController {
         } catch (Exception e) {
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("success", false);
-            errorResponse.put("message", "Failed to complete task");
+            errorResponse.put("message", e.getMessage() != null ? e.getMessage() : "Failed to complete task");
             return ResponseEntity.badRequest().body(errorResponse);
         }
     }

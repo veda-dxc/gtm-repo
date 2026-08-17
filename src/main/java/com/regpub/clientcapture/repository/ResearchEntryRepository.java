@@ -19,5 +19,6 @@ public interface ResearchEntryRepository extends JpaRepository<ResearchEntry, Lo
     int clearCreatedByForUser(@Param("userId") Long userId);
 
     List<ResearchEntry> findAllByOrderByCreatedAtDesc();
+    List<ResearchEntry> findByCreatedBy_RoleIgnoreCaseOrderByCreatedAtDesc(String role);
     Page<ResearchEntry> findByCreatedBy_RoleIgnoreCaseOrderByCreatedAtDesc(String role, Pageable pageable);
 }

@@ -1,111 +1,98 @@
 package com.regpub.clientcapture.util;
 
-import com.regpub.clientcapture.dto.report.ReportResponse;
+import com.regpub.clientcapture.dto.report.ProcessorEntryExportRow;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.ByteArrayOutputStream;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class ExcelExportUtil {
 
-    public static byte[] generateExcel(List<ReportResponse> reports) {
+    private static final DateTimeFormatter DT_FORMAT = DateTimeFormatter.ofPattern("dd-MMM-yyyy HH:mm");
 
+    private ExcelExportUtil() {
+    }
+
+    public static byte[] generateProcessorEntryExcel(List<ProcessorEntryExportRow> rows) {
         try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Processor Entries");
 
-            Sheet sheet = workbook.createSheet("Submissions");
+            String[] headers = {
+                    "Entry ID", "Task ID", "Status", "Country", "State", "Condition", "Assigned At", "Modified At", "Completed At", "Time Taken",
+                    "Processor", "Processor Email", "Company", "Company Size", "Therapeutic Areas", "Key Regions", "Comments",
+                    "Reg Ops", "Reg Affairs", "IT Digital", "Late Stage", "Filing Windows", "Health Authority", "eCTD Version",
+                    "Modernization Goals", "Existing Toolset", "MA", "Lean Team", "Job Postings",
+                    "Contact Designation", "Contact Name", "Email", "Phone", "LinkedIn", "Created At"
+            };
 
-            // ✅ HEADER STYLE
             CellStyle headerStyle = workbook.createCellStyle();
             Font font = workbook.createFont();
             font.setBold(true);
-            font.setColor(IndexedColors.WHITE.getIndex());
             headerStyle.setFont(font);
-            headerStyle.setFillForegroundColor(IndexedColors.BLUE.getIndex());
-            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            setBorders(headerStyle);
 
-            // ✅ NORMAL CELL STYLE
-            CellStyle cellStyle = workbook.createCellStyle();
-            setBorders(cellStyle);
-
-            String[] columns = {
-                    "Task ID", "Client", "Country", "State", "Condition",
-                    "Modified At", "Completed At", "Time Taken",
-                    "Contact Name", "Email", "Company", "Designation"
-            };
-
-            // ✅ HEADER CREATED
-            Row header = sheet.createRow(0);
-
-            for (int i = 0; i < columns.length; i++) {
-                Cell cell = header.createCell(i);
-                cell.setCellValue(columns[i]);
+            Row headerRow = sheet.createRow(0);
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = headerRow.createCell(i);
+                cell.setCellValue(headers[i]);
                 cell.setCellStyle(headerStyle);
             }
 
-            int rowIdx = 1;
-
-            java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("dd-MMM-yyyy HH:mm");
-
-            for (ReportResponse r : reports) {
-
-                Row row = sheet.createRow(rowIdx++);
-
-                createCell(row, 0, r.getTaskId(), cellStyle);
-                createCell(row, 1, r.getClientName(), cellStyle);
-                createCell(row, 2, r.getCountry(), cellStyle);
-                createCell(row, 3, r.getState(), cellStyle);
-                createCell(row, 4, r.getCondition(), cellStyle);
-
-                String modifiedStr = "";
-                if (r.getModifiedAt() != null) modifiedStr = r.getModifiedAt().format(dtf);
-                String endStr = "";
-                if (r.getEndAt() != null) endStr = r.getEndAt().format(dtf);
-
-                createCell(row, 5, modifiedStr, cellStyle);
-                createCell(row, 6, endStr, cellStyle);
-                createCell(row, 7, r.getTimeTaken(), cellStyle);
-
-                createCell(row, 8, r.getContactName(), cellStyle);
-                createCell(row, 9, r.getEmail(), cellStyle);
-                createCell(row, 10, r.getCompanyName(), cellStyle);
-                createCell(row, 11, r.getDesignation(), cellStyle);
+            int rowNum = 1;
+            for (ProcessorEntryExportRow r : rows) {
+                Row row = sheet.createRow(rowNum++);
+                int col = 0;
+                row.createCell(col++).setCellValue(nvl(r.getEntryId()));
+                row.createCell(col++).setCellValue(nvl(r.getTaskId()));
+                row.createCell(col++).setCellValue(nvl(r.getTaskStatus()));
+                row.createCell(col++).setCellValue(nvl(r.getCountry()));
+                row.createCell(col++).setCellValue(nvl(r.getState()));
+                row.createCell(col++).setCellValue(nvl(r.getCondition()));
+                row.createCell(col++).setCellValue(r.getAssignedAt() != null ? r.getAssignedAt().format(DT_FORMAT) : "");
+                row.createCell(col++).setCellValue(r.getModifiedAt() != null ? r.getModifiedAt().format(DT_FORMAT) : "");
+                row.createCell(col++).setCellValue(r.getCompletedAt() != null ? r.getCompletedAt().format(DT_FORMAT) : "");
+                row.createCell(col++).setCellValue(nvl(r.getTimeTaken()));
+                row.createCell(col++).setCellValue(nvl(r.getProcessorName()));
+                row.createCell(col++).setCellValue(nvl(r.getProcessorEmail()));
+                row.createCell(col++).setCellValue(nvl(r.getCompanyName()));
+                row.createCell(col++).setCellValue(nvl(r.getCompanySize()));
+                row.createCell(col++).setCellValue(nvl(r.getTherapeuticAreas()));
+                row.createCell(col++).setCellValue(nvl(r.getKeyRegions()));
+                row.createCell(col++).setCellValue(nvl(r.getComments()));
+                row.createCell(col++).setCellValue(nvl(r.getRegOps()));
+                row.createCell(col++).setCellValue(nvl(r.getRegAffairs()));
+                row.createCell(col++).setCellValue(nvl(r.getItDigital()));
+                row.createCell(col++).setCellValue(nvl(r.getLateStage()));
+                row.createCell(col++).setCellValue(nvl(r.getFilingWindows()));
+                row.createCell(col++).setCellValue(nvl(r.getHealthAuthority()));
+                row.createCell(col++).setCellValue(nvl(r.getEctdVersion()));
+                row.createCell(col++).setCellValue(nvl(r.getModernizationGoals()));
+                row.createCell(col++).setCellValue(nvl(r.getExistingToolset()));
+                row.createCell(col++).setCellValue(nvl(r.getMa()));
+                row.createCell(col++).setCellValue(nvl(r.getLeanTeam()));
+                row.createCell(col++).setCellValue(nvl(r.getJobPostings()));
+                row.createCell(col++).setCellValue(nvl(r.getContactDesignation()));
+                row.createCell(col++).setCellValue(nvl(r.getContactName()));
+                row.createCell(col++).setCellValue(nvl(r.getEmail()));
+                row.createCell(col++).setCellValue(nvl(r.getPhone()));
+                row.createCell(col++).setCellValue(nvl(r.getLinkedIn()));
+                row.createCell(col++).setCellValue(r.getCreatedAt() != null ? r.getCreatedAt().format(DT_FORMAT) : "");
             }
 
-            // ✅ Auto adjust columns
-            for (int i = 0; i < columns.length; i++) {
+            for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
             }
 
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             workbook.write(out);
-
             return out.toByteArray();
-
-        } catch (Exception e) {
-            throw new RuntimeException("Error generating Excel file");
+        } catch (Exception ex) {
+            throw new RuntimeException("Error generating processor entry Excel", ex);
         }
     }
 
-    // ✅ Helper Method
-    private static void createCell(Row row, int column, Object value, CellStyle style) {
-
-        Cell cell = row.createCell(column);
-
-        if (value instanceof Number) {
-            cell.setCellValue(((Number) value).doubleValue());
-        } else {
-            cell.setCellValue(value != null ? value.toString() : "");
-        }
-
-        cell.setCellStyle(style);
-    }
-
-    private static void setBorders(CellStyle style) {
-        style.setBorderTop(BorderStyle.THIN);
-        style.setBorderBottom(BorderStyle.THIN);
-        style.setBorderLeft(BorderStyle.THIN);
-        style.setBorderRight(BorderStyle.THIN);
+    private static String nvl(Object value) {
+        return value == null ? "" : String.valueOf(value);
     }
 }

@@ -3,6 +3,7 @@ package com.regpub.clientcapture.controller;
 import com.regpub.clientcapture.dto.report.ReportResponse;
 import com.regpub.clientcapture.entity.Task;
 import com.regpub.clientcapture.entity.User;
+import com.regpub.clientcapture.enums.TaskStatus;
 import com.regpub.clientcapture.service.ReportService;
 import com.regpub.clientcapture.service.TaskService;
 import com.regpub.clientcapture.service.UserService;
@@ -10,9 +11,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 
 import java.security.Principal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Controller
@@ -64,10 +68,10 @@ public class ReportViewController {
 
         List<Task> everyTask = taskService.getAll();
         List<Task> activeAll = everyTask.stream()
-                .filter(t -> t.getStatus() != com.regpub.clientcapture.enums.TaskStatus.FINISHED)
+                .filter(t -> t != null && t.getStatus() != com.regpub.clientcapture.enums.TaskStatus.FINISHED)
                 .collect(Collectors.toList());
         List<Task> completedAll = everyTask.stream()
-                .filter(t -> t.getStatus() == com.regpub.clientcapture.enums.TaskStatus.FINISHED)
+                .filter(t -> t != null && t.getStatus() == com.regpub.clientcapture.enums.TaskStatus.FINISHED)
                 .collect(Collectors.toList());
 
         List<Task> filteredTasks = activeAll;
@@ -117,12 +121,18 @@ public class ReportViewController {
                              @RequestParam(required = false) String state,
                              @RequestParam String condition) {
 
-        Task task = new Task();
-        task.setCountry(country);
-        task.setCondition(condition);
-        task.setState(state);
-
-        taskService.create(task);
+        // Split comma-separated conditions and create one task per condition
+        String[] conditions = condition.split(",");
+        for (String cond : conditions) {
+            String trimmed = cond.trim();
+            if (!trimmed.isEmpty()) {
+                Task task = new Task();
+                task.setCountry(country);
+                task.setState(state);
+                task.setCondition(trimmed);
+                taskService.create(task);
+            }
+        }
         return "redirect:/reports";
     }
 
@@ -156,5 +166,56 @@ public class ReportViewController {
     public String reopenTask(@RequestParam Long taskId) {
         taskService.reopen(taskId);
         return "redirect:/reports";
+    }
+
+    @PostMapping("/tasks/delete")
+    public String deleteTask(@RequestParam Long taskId) {
+        taskService.delete(taskId);
+        return "redirect:/reports";
+    }
+
+    @GetMapping("/api/tasks/active")
+    @ResponseBody
+    public ResponseEntity<?> getActiveTasks(@RequestParam(required = false) Long processorId) {
+        List<Task> everyTask = taskService.getAll();
+        List<Task> activeTasks = everyTask.stream()
+                .filter(t -> t.getStatus() != TaskStatus.FINISHED)
+                .collect(Collectors.toList());
+        if (processorId != null) {
+            activeTasks = activeTasks.stream()
+                    .filter(t -> t.getAssignedTo() != null && processorId.equals(t.getAssignedTo().getId()))
+                    .collect(Collectors.toList());
+        }
+        return ResponseEntity.ok(activeTasks.stream().map(this::toTaskMap).collect(Collectors.toList()));
+    }
+
+    @GetMapping("/api/tasks/completed")
+    @ResponseBody
+    public ResponseEntity<?> getCompletedTasks(@RequestParam(required = false) Long processorId) {
+        List<Task> everyTask = taskService.getAll();
+        List<Task> completedTasks = everyTask.stream()
+                .filter(t -> t.getStatus() == TaskStatus.FINISHED)
+                .collect(Collectors.toList());
+        if (processorId != null) {
+            completedTasks = completedTasks.stream()
+                    .filter(t -> t.getAssignedTo() != null && processorId.equals(t.getAssignedTo().getId()))
+                    .collect(Collectors.toList());
+        }
+        return ResponseEntity.ok(completedTasks.stream().map(this::toTaskMap).collect(Collectors.toList()));
+    }
+
+    private Map<String, Object> toTaskMap(Task t) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("id", t.getId());
+        map.put("country", t.getCountry());
+        map.put("state", t.getState());
+        map.put("condition", t.getCondition());
+        map.put("status", t.getStatus() != null ? t.getStatus().name() : "");
+        map.put("assignedTo", t.getAssignedTo() != null ? t.getAssignedTo().getFullName() : "Not Assigned");
+        map.put("assignedToId", t.getAssignedTo() != null ? t.getAssignedTo().getId() : null);
+        map.put("assignedAt", t.getAssignedAt() != null ? t.getAssignedAt().toString() : null);
+        map.put("modifiedAt", t.getModifiedAt() != null ? t.getModifiedAt().toString() : null);
+        map.put("endAt", t.getEndAt() != null ? t.getEndAt().toString() : null);
+        return map;
     }
 }

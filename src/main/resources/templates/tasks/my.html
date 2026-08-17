@@ -26,6 +26,7 @@
 
         .page-header {
             display: flex;
+            justify-content: space-between;
             align-items: center;
             margin-bottom: 35px;
             animation: slideDown 0.6s ease-out;
@@ -54,6 +55,24 @@
         .card:hover {
             box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
             transform: translateY(-4px);
+        }
+
+        .profile-card {
+            margin-bottom: 22px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        .profile-item-label {
+            font-size: 12px;
+            opacity: 0.85;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-item-value {
+            font-size: 15px;
+            font-weight: 600;
         }
 
         .table {
@@ -150,6 +169,28 @@
             color: white;
         }
 
+        .badge-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .toggle-btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .other-tasks-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .other-tasks-controls .form-control {
+            max-width: 340px;
+        }
+
         @keyframes slideDown {
             from {
                 opacity: 0;
@@ -180,8 +221,28 @@
 
 <!-- Main content -->
 <div class="main-content">
+    <div class="card profile-card p-3">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="profile-item-label">Name</div>
+                <div class="profile-item-value" th:text="${currentUser != null && currentUser.fullName != null ? currentUser.fullName : #authentication.name}"></div>
+            </div>
+            <div class="col-md-4">
+                <div class="profile-item-label">Email</div>
+                <div class="profile-item-value" th:text="${#authentication.name}"></div>
+            </div>
+            <div class="col-md-4">
+                <div class="profile-item-label">Role</div>
+                <div class="profile-item-value" th:text="${currentUser != null ? currentUser.role : 'PROCESSOR'}"></div>
+            </div>
+        </div>
+    </div>
+
     <div class="page-header">
         <h2><i class="fas fa-tasks"></i>My Tasks</h2>
+        <button id="toggleOtherTasksBtn" type="button" class="btn btn-outline-primary toggle-btn">
+            <i class="fas fa-table me-1"></i>Show Other Tasks
+        </button>
     </div>
 
     <div class="card p-4">
@@ -202,7 +263,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(tasks)}">
-                    <td colspan="9" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No active tasks available</td>
+                    <td colspan="9" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No active tasks assigned to you</td>
                 </tr>
                 <tr th:each="t : ${tasks}">
                     <td th:text="${t.id}" style="font-weight: 600;"></td>
@@ -234,9 +295,176 @@
             </table>
         </div>
     </div>
+
+    <div class="card p-4 mt-4" id="otherTasksSection" style="display:none;">
+        <div class="other-tasks-controls">
+            <input type="text" id="otherTaskSearch" class="form-control" placeholder="Filter other tasks...">
+            <label for="otherTasksPageSize" class="mb-0 text-muted">Rows</label>
+            <select id="otherTasksPageSize" class="form-select form-select-sm" style="width:90px;">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+            </select>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="table table-bordered table-striped">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Country</th>
+                    <th>State</th>
+                    <th>Condition</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Assigned At</th>
+                    <th>Modified At</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="otherTasksBody">
+                <tr th:if="${#lists.isEmpty(otherTasks)}">
+                    <td colspan="9" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No other active tasks</td>
+                </tr>
+                <tr th:each="t : ${otherTasks}" class="other-task-row">
+                    <td th:text="${t.id}" style="font-weight: 600;"></td>
+                    <td th:text="${t.country}"></td>
+                    <td th:text="${t.state}"></td>
+                    <td th:text="${t.condition}"></td>
+                    <td>
+                        <span class="badge badge-primary" th:if="${t.status.name() == 'ASSIGNED'}"><i class="fas fa-hourglass-start me-1"></i>ASSIGNED</span>
+                        <span class="badge badge-success" th:if="${t.status.name() == 'IN_PROGRESS'}"><i class="fas fa-spinner me-1"></i>IN PROGRESS</span>
+                        <span class="badge badge-secondary" th:if="${t.status.name() != 'ASSIGNED' and t.status.name() != 'IN_PROGRESS'}" th:text="${t.status.name()}"></span>
+                    </td>
+                    <td th:text="${t.assignedTo != null ? t.assignedTo.fullName + ' (' + t.assignedTo.email + ')' : 'Unassigned'}"></td>
+                    <td th:text="${t.assignedAt != null ? #temporals.format(t.assignedAt, 'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                    <td th:text="${t.modifiedAt != null ? #temporals.format(t.modifiedAt, 'dd-MMM-yyyy HH:mm') : '-'}"></td>
+                    <td>
+                        <a th:href="@{/tasks/start(taskId=${t.id})}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-eye me-1"></i>View
+                        </a>
+                    </td>
+                </tr>
+                <tr id="otherTasksNoMatch" style="display:none;">
+                    <td colspan="9" class="text-center text-muted"><i class="fas fa-search me-2"></i>No matching tasks</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+            <div id="otherTasksPageInfo" class="text-muted small">Page 0 of 0</div>
+            <div class="btn-group">
+                <button id="otherTasksPrevBtn" class="btn btn-outline-primary btn-sm">Previous</button>
+                <button id="otherTasksNextBtn" class="btn btn-outline-primary btn-sm">Next</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        var toggleBtn = document.getElementById('toggleOtherTasksBtn');
+        var otherTasksSection = document.getElementById('otherTasksSection');
+        var searchInput = document.getElementById('otherTaskSearch');
+        var pageSizeSelect = document.getElementById('otherTasksPageSize');
+        var prevBtn = document.getElementById('otherTasksPrevBtn');
+        var nextBtn = document.getElementById('otherTasksNextBtn');
+        var pageInfo = document.getElementById('otherTasksPageInfo');
+        var noMatchRow = document.getElementById('otherTasksNoMatch');
+
+        if (!toggleBtn || !otherTasksSection) {
+            return;
+        }
+
+        var currentPage = 1;
+
+        function getDataRows() {
+            return Array.prototype.slice.call(document.querySelectorAll('#otherTasksBody tr.other-task-row'));
+        }
+
+        function getFilteredRows() {
+            var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            var rows = getDataRows();
+            return rows.filter(function (row) {
+                return !q || row.innerText.toLowerCase().indexOf(q) !== -1;
+            });
+        }
+
+        function renderOtherTasks() {
+            var filteredRows = getFilteredRows();
+            var pageSize = parseInt(pageSizeSelect ? pageSizeSelect.value : '10', 10) || 10;
+            var totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+
+            if (currentPage > totalPages) {
+                currentPage = totalPages;
+            }
+            if (currentPage < 1) {
+                currentPage = 1;
+            }
+
+            var start = (currentPage - 1) * pageSize;
+            var end = start + pageSize;
+            var visibleSlice = filteredRows.slice(start, end);
+
+            getDataRows().forEach(function (row) {
+                row.style.display = 'none';
+            });
+            visibleSlice.forEach(function (row) {
+                row.style.display = '';
+            });
+
+            if (noMatchRow) {
+                noMatchRow.style.display = filteredRows.length === 0 ? '' : 'none';
+            }
+
+            if (pageInfo) {
+                pageInfo.textContent = 'Page ' + (filteredRows.length === 0 ? 0 : currentPage) + ' of ' + (filteredRows.length === 0 ? 0 : totalPages);
+            }
+            if (prevBtn) {
+                prevBtn.disabled = currentPage <= 1 || filteredRows.length === 0;
+            }
+            if (nextBtn) {
+                nextBtn.disabled = currentPage >= totalPages || filteredRows.length === 0;
+            }
+        }
+
+        toggleBtn.addEventListener('click', function () {
+            var isHidden = otherTasksSection.style.display === 'none';
+            otherTasksSection.style.display = isHidden ? '' : 'none';
+            toggleBtn.innerHTML = isHidden
+                ? '<i class="fas fa-table me-1"></i>Hide Other Tasks'
+                : '<i class="fas fa-table me-1"></i>Show Other Tasks';
+            if (isHidden) {
+                renderOtherTasks();
+            }
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () {
+                currentPage = 1;
+                renderOtherTasks();
+            });
+        }
+        if (pageSizeSelect) {
+            pageSizeSelect.addEventListener('change', function () {
+                currentPage = 1;
+                renderOtherTasks();
+            });
+        }
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function () {
+                currentPage -= 1;
+                renderOtherTasks();
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+                currentPage += 1;
+                renderOtherTasks();
+            });
+        }
+    })();
+</script>
 
 </body>
 </html>

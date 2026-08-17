@@ -15,6 +15,20 @@
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
             overflow-y: auto;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: transform 0.25s ease;
+            z-index: 1050;
+        }
+
+        .main-content {
+            transition: margin-left 0.25s ease;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            transform: translateX(-206px);
+        }
+
+        body.sidebar-collapsed .main-content {
+            margin-left: 64px !important;
         }
 
         .sidebar::before {
@@ -118,8 +132,40 @@
         .sidebar::-webkit-scrollbar-thumb:hover {
             background: rgba(255, 255, 255, 0.6);
         }
+
+        .sidebar-toggle-btn {
+            position: fixed;
+            top: 14px;
+            left: 246px;
+            width: 34px;
+            height: 34px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            background: #4f5ed6;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            z-index: 1200;
+            transition: left 0.25s ease, background 0.2s ease;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: #4453c8;
+        }
+
+        body.sidebar-collapsed .sidebar-toggle-btn {
+            left: 54px;
+        }
     </style>
 
+    <button id="sidebarToggleBtn" type="button" class="sidebar-toggle-btn" aria-label="Collapse sidebar">&laquo;&laquo;</button>
     <div class="sidebar">
         <!-- Admin Menu -->
         <div sec:authorize="hasRole('ADMIN')">
@@ -169,6 +215,26 @@
                     document.addEventListener('DOMContentLoaded', function(){
                         var forms = document.querySelectorAll('.logout-form');
                         forms.forEach(function(f){ f.addEventListener('submit', confirmLogout); });
+
+                        var sidebar = document.querySelector('.sidebar');
+                        var toggleBtn = document.getElementById('sidebarToggleBtn');
+                        var storageKey = 'sidebar-collapsed';
+
+                        function applySidebarState(collapsed) {
+                            if (!sidebar || !toggleBtn) return;
+                            document.body.classList.toggle('sidebar-collapsed', collapsed);
+                            toggleBtn.innerHTML = collapsed ? '&raquo;&raquo;' : '&laquo;&laquo;';
+                            toggleBtn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+                        }
+
+                        if (sidebar && toggleBtn) {
+                            applySidebarState(localStorage.getItem(storageKey) === '1');
+                            toggleBtn.addEventListener('click', function(){
+                                var collapsed = !document.body.classList.contains('sidebar-collapsed');
+                                applySidebarState(collapsed);
+                                localStorage.setItem(storageKey, collapsed ? '1' : '0');
+                            });
+                        }
                     });
                 })();
             </script>

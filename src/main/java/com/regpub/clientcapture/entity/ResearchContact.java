@@ -11,6 +11,9 @@ public class ResearchContact {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "designation")
+    private String designation;
+
     @Column(name = "contact_name")
     private String contactName;
 
@@ -30,6 +33,9 @@ public class ResearchContact {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public String getDesignation() { return designation; }
+    public void setDesignation(String designation) { this.designation = designation; }
 
     public String getContactName() { return contactName; }
     public void setContactName(String contactName) { this.contactName = contactName; }

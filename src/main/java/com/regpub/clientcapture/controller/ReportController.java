@@ -1,77 +1,58 @@
 package com.regpub.clientcapture.controller;
 
-import com.regpub.clientcapture.dto.report.PageResponse;
-import com.regpub.clientcapture.dto.report.ProcessorEntryReportResponse;
-import com.regpub.clientcapture.dto.report.ReportResponse;
-import com.regpub.clientcapture.service.ReportService;
+import com.regpub.clientcapture.dto.report.ProcessorEntryExportRow;
 import com.regpub.clientcapture.service.ResearchEntryService;
+import com.regpub.clientcapture.util.CsvExportUtil;
 import com.regpub.clientcapture.util.ExcelExportUtil;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import com.regpub.clientcapture.dto.report.ProcessorEntryReportResponse;
+import org.springframework.data.domain.Page;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/reports")
 public class ReportController {
 
-    private final ReportService service;
     private final ResearchEntryService researchEntryService;
 
-    public ReportController(ReportService service, ResearchEntryService researchEntryService) {
-        this.service = service;
+    public ReportController(ResearchEntryService researchEntryService) {
         this.researchEntryService = researchEntryService;
     }
-
-    @GetMapping("/submissions")
-    public Page<ReportResponse> getAll(
+    @GetMapping("/processor-entries")
+    public Page<ProcessorEntryReportResponse> processorEntries(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        return service.getAllSubmissions(page, size);
+
+        return researchEntryService.getProcessorEntryReports(page, size);
     }
 
-    @GetMapping("/processor-entries")
-    public PageResponse<ProcessorEntryReportResponse> processorEntries(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        Page<ProcessorEntryReportResponse> result = researchEntryService.getProcessorEntryReports(page, size);
-        return PageResponse.from(result);
+    @GetMapping("/processor-entries/all")
+    public List<ProcessorEntryReportResponse> processorEntriesAll() {
+        return researchEntryService.getAllProcessorEntryReports();
     }
 
     @GetMapping("/export")
-    public ResponseEntity<byte[]> export(
-            @RequestParam(required = false) String country,
-            @RequestParam(required = false) String condition,
-            @RequestParam(required = false) Long processorId) {
+    public ResponseEntity<byte[]> export(@RequestParam(defaultValue = "xlsx") String format) {
+        List<ProcessorEntryExportRow> rows = researchEntryService.getProcessorEntryExportRows();
 
-        java.util.List<ReportResponse> reports;
-        if (processorId != null) {
-            reports = service.getByProcessor(processorId, 0, Integer.MAX_VALUE).getContent();
-        } else if (country != null && !country.isEmpty()) {
-            reports = service.getByCountry(country, 0, Integer.MAX_VALUE).getContent();
-        } else if (condition != null && !condition.isEmpty()) {
-            reports = service.getByCondition(condition, 0, Integer.MAX_VALUE).getContent();
-        } else {
-            reports = service.getAllSubmissions(0, Integer.MAX_VALUE).getContent();
+        if ("csv".equalsIgnoreCase(format)) {
+            byte[] csv = CsvExportUtil.generateProcessorEntryCsv(rows);
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=processor-entry-report.csv")
+                    .contentType(MediaType.parseMediaType("text/csv"))
+                    .body(csv);
         }
 
-        byte[] data = ExcelExportUtil.generateExcel(reports);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-        headers.setContentDisposition(org.springframework.http.ContentDisposition.attachment().filename("reports.xlsx").build());
-        headers.setContentLength(data.length);
-
-        return new ResponseEntity<>(data, HttpStatus.OK);
-    }
-
-    @GetMapping
-    public PageResponse<ProcessorEntryReportResponse> list(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        Page<ProcessorEntryReportResponse> result = researchEntryService.getProcessorEntryReports(page, size);
-        return PageResponse.from(result);
+        byte[] excel = ExcelExportUtil.generateProcessorEntryExcel(rows);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=processor-entry-report.xlsx")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(excel);
     }
 }

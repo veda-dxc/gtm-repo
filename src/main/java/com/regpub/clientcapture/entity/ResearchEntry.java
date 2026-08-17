@@ -119,7 +119,8 @@ public class ResearchEntry {
     }
 
     private boolean isBlankContact(ResearchContact contact) {
-        return isBlank(contact.getContactName())
+        return isBlank(contact.getDesignation())
+                && isBlank(contact.getContactName())
                 && isBlank(contact.getEmailId())
                 && isBlank(contact.getPhoneNo())
                 && isBlank(contact.getLinkedInId());

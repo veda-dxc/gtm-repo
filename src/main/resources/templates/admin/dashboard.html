@@ -8,172 +8,25 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #f5f7fb 0%, #e8ecf1 100%);
-            min-height: 100vh;
-        }
-
-        .main-content {
-            margin-left: 260px;
-            padding: 40px;
-        }
-
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 35px;
-            animation: slideDown 0.6s ease-out;
-        }
-
-        .header-bar h2 {
-            font-size: 32px;
-            font-weight: 700;
-            color: #333;
-            letter-spacing: -0.5px;
-        }
-
-        .stat-card {
-            border-radius: 16px;
-            padding: 28px;
-            color: white;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            border: none;
-            position: relative;
-            overflow: hidden;
-            animation: slideUp 0.6s ease-out;
-        }
-
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 150px;
-            height: 150px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            z-index: 1;
-        }
-
-        .stat-card::after {
-            content: '';
-            position: absolute;
-            bottom: -50%;
-            left: -50%;
-            width: 100px;
-            height: 100px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 50%;
-            z-index: 1;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.15);
-        }
-
-        .stat-card h6 {
-            font-size: 14px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            opacity: 0.9;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .stat-card h3 {
-            font-size: 36px;
-            font-weight: 700;
-            position: relative;
-            z-index: 2;
-        }
-
-        .bg-primary-gradient {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        }
-
-        .bg-success-gradient {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        }
-
-        .bg-warning-gradient {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        }
-
-        .bg-danger-gradient {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-        }
-
-        .btn-logout {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            color: white;
-            padding: 10px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-logout:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
-            color: white;
-        }
-
-        .btn-logout:active {
-            transform: translateY(0);
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .row.g-4 {
-            animation: fadeIn 0.8s ease-out 0.2s both;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f5f7fb 0%, #e8ecf1 100%); min-height: 100vh; }
+        .main-content { margin-left: 260px; padding: 40px; }
+        .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; }
+        .header-bar h2 { font-size: 32px; font-weight: 700; color: #333; }
+        .stat-card { border-radius: 16px; padding: 28px; color: white; box-shadow: 0 10px 40px rgba(0,0,0,0.1); transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-8px); box-shadow: 0 18px 60px rgba(0,0,0,0.15); }
+        .stat-card h6 { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 12px; }
+        .stat-card h3 { font-size: 36px; font-weight: 700; }
+        .bg-primary-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .bg-success-gradient { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .bg-warning-gradient { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .bg-danger-gradient { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .btn-logout { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 10px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(102,126,234,0.3); }
+        .btn-logout:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(102,126,234,0.5); color: white; }
+        .chart-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); margin-bottom: 24px; }
+        .chart-card h5 { font-weight: 700; color: #333; margin-bottom: 20px; font-size: 16px; }
+        .chart-card h5 i { color: #667eea; }
+        .section-title { font-size: 20px; font-weight: 700; color: #333; margin: 30px 0 20px; padding-bottom: 10px; border-bottom: 2px solid rgba(102,126,234,0.2); }
     </style>
 </head>
 <body>
@@ -184,37 +37,243 @@
 <div class="main-content">
     <div class="header-bar">
         <h2><i class="fas fa-chart-line me-2" style="color: #667eea;"></i>Admin Dashboard</h2>
-        <div>
-            <form th:action="@{/logout}" method="post" class="logout-form" style="display:inline;">
-                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
-            </form>
-        </div>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+        </form>
     </div>
 
+    <!-- Stat Cards -->
     <div class="row g-4">
         <div class="col-md-6 col-lg-3">
             <div class="stat-card bg-primary-gradient">
-                <h6 class="mb-2"><i class="fas fa-tasks me-2"></i>Total Tasks</h6>
+                <h6><i class="fas fa-tasks me-2"></i>Total Tasks</h6>
                 <h3 th:text="${totalTasks}"></h3>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
             <div class="stat-card bg-success-gradient">
-                <h6 class="mb-2"><i class="fas fa-check-circle me-2"></i>Assigned</h6>
+                <h6><i class="fas fa-check-circle me-2"></i>Assigned</h6>
                 <h3 th:text="${assignedTasks}"></h3>
             </div>
         </div>
         <div class="col-md-6 col-lg-3">
             <div class="stat-card bg-warning-gradient">
-                <h6 class="mb-2"><i class="fas fa-clock me-2"></i>In Progress</h6>
+                <h6><i class="fas fa-clock me-2"></i>In Progress</h6>
                 <h3 th:text="${inProgressTasks}"></h3>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card bg-danger-gradient">
+                <h6><i class="fas fa-flag-checkered me-2"></i>Completed</h6>
+                <h3 th:text="${completedTasks}"></h3>
             </div>
         </div>
     </div>
 
+    <!-- Task Analytics Section -->
+    <div class="section-title"><i class="fas fa-chart-pie me-2"></i>Task Analytics</div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-circle-notch me-2"></i>Task Status Breakdown</h5>
+                <canvas id="doughnutStatus"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-globe me-2"></i>Tasks by Country</h5>
+                <canvas id="barCountry"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-flask me-2"></i>Tasks by Condition</h5>
+                <canvas id="barCondition"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Section -->
+    <div class="section-title"><i class="fas fa-tachometer-alt me-2"></i>Performance & Time</div>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="chart-card">
+                <h5><i class="fas fa-users-cog me-2"></i>Tasks per Processor (by Status)</h5>
+                <canvas id="stackedProcessor"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-card">
+                <h5><i class="fas fa-stopwatch me-2"></i>Avg. Completion Time (hours)</h5>
+                <canvas id="barAvgTime"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- User & Processor Section -->
+    <div class="section-title"><i class="fas fa-user-friends me-2"></i>User & Processor Insights</div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-user-tag me-2"></i>Users by Role</h5>
+                <canvas id="pieRoles"></canvas>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="chart-card">
+                <h5><i class="fas fa-file-alt me-2"></i>Entries per Processor</h5>
+                <canvas id="barEntries"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Research Insights Section -->
+    <div class="section-title"><i class="fas fa-microscope me-2"></i>Research Insights</div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-building me-2"></i>Companies by Size</h5>
+                <canvas id="doughnutCompanySize"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-heartbeat me-2"></i>Top Therapeutic Areas</h5>
+                <canvas id="barTherapeutic"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="fas fa-id-badge me-2"></i>Contacts by Designation</h5>
+                <canvas id="barDesignation"></canvas>
+            </div>
+        </div>
+    </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    const newTasks = /*[[${newTasks}]]*/ 0;
+    const assignedTasks = /*[[${assignedTasks}]]*/ 0;
+    const inProgressTasks = /*[[${inProgressTasks}]]*/ 0;
+    const completedTasks = /*[[${completedTasks}]]*/ 0;
+
+    const COLORS = ['#667eea','#11998e','#f093fb','#fa709a','#38ef7d','#764ba2','#fee140','#f5576c','#00b4d8','#e76f51'];
+
+    // 1. Doughnut - Task Status Breakdown (static data from model)
+    new Chart(document.getElementById('doughnutStatus'), {
+        type: 'doughnut',
+        data: {
+            labels: ['New', 'Assigned', 'In Progress', 'Completed'],
+            datasets: [{
+                data: [newTasks, assignedTasks, inProgressTasks, completedTasks],
+                backgroundColor: ['#667eea','#11998e','#f093fb','#fa709a'],
+                borderWidth: 2, borderColor: '#fff'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Load dynamic chart data from API
+    fetch('/admin/api/dashboard-stats')
+        .then(r => r.json())
+        .then(data => {
+            // 2. Tasks by Country - Horizontal Bar
+            renderBar('barCountry', data.tasksByCountry, 'Tasks', true);
+
+            // 3. Tasks by Condition
+            renderBar('barCondition', data.tasksByCondition, 'Tasks', false);
+
+            // 4. Stacked Bar - Tasks per Processor
+            renderStackedBar('stackedProcessor', data.tasksPerProcessor);
+
+            // 5. Avg Time per Processor
+            renderBar('barAvgTime', data.avgTimePerProcessor, 'Hours', false);
+
+            // 6. Users by Role - Pie
+            new Chart(document.getElementById('pieRoles'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(data.usersByRole),
+                    datasets: [{ data: Object.values(data.usersByRole), backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // 7. Entries per Processor
+            renderBar('barEntries', data.entriesPerProcessor, 'Entries', false);
+
+            // 8. Companies by Size - Doughnut
+            new Chart(document.getElementById('doughnutCompanySize'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data.companiesBySize),
+                    datasets: [{ data: Object.values(data.companiesBySize), backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }]
+                },
+                options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // 9. Top Therapeutic Areas
+            renderBar('barTherapeutic', data.therapeuticAreas, 'Count', false);
+
+            // 10. Contacts by Designation
+            renderBar('barDesignation', data.contactsByDesignation, 'Count', false);
+        })
+        .catch(err => console.error('Failed to load dashboard stats', err));
+
+    // Helper: render a simple bar chart
+    function renderBar(canvasId, dataMap, label, horizontal) {
+        if (!dataMap || Object.keys(dataMap).length === 0) {
+            document.getElementById(canvasId).parentElement.innerHTML += '<p class="text-muted text-center mt-3">No data available</p>';
+            return;
+        }
+        new Chart(document.getElementById(canvasId), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dataMap),
+                datasets: [{
+                    label: label,
+                    data: Object.values(dataMap),
+                    backgroundColor: COLORS.slice(0, Object.keys(dataMap).length),
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: horizontal ? 'y' : 'x',
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { [horizontal ? 'x' : 'y']: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    }
+
+    // Helper: render stacked bar chart for tasks per processor
+    function renderStackedBar(canvasId, dataMap) {
+        if (!dataMap || Object.keys(dataMap).length === 0) {
+            document.getElementById(canvasId).parentElement.innerHTML += '<p class="text-muted text-center mt-3">No data available</p>';
+            return;
+        }
+        const processors = Object.keys(dataMap);
+        const statuses = ['NEW', 'ASSIGNED', 'IN_PROGRESS', 'FINISHED'];
+        const statusColors = { NEW: '#667eea', ASSIGNED: '#11998e', IN_PROGRESS: '#f093fb', FINISHED: '#fa709a' };
+        const datasets = statuses.map(status => ({
+            label: status.replace('_', ' '),
+            data: processors.map(p => dataMap[p][status] || 0),
+            backgroundColor: statusColors[status],
+            borderRadius: 4
+        }));
+        new Chart(document.getElementById(canvasId), {
+            type: 'bar',
+            data: { labels: processors, datasets: datasets },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'top' } },
+                scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    }
+</script>
 
 </body>
 </html>

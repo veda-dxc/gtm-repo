@@ -242,6 +242,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-size: 13px;
+            white-space: nowrap;
         }
 
         .table tbody tr {
@@ -295,6 +296,84 @@
                 transform: translateY(0);
             }
         }
+
+        /* Multi-select Condition Dropdown */
+        .condition-multiselect {
+            position: relative;
+            z-index: 100;
+        }
+        .condition-selected-tags {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 6px 10px;
+            min-height: 44px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+            cursor: text;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .condition-selected-tags:focus-within {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .condition-tag {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .condition-tag .remove-tag {
+            margin-left: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+        .condition-tag .remove-tag:hover {
+            opacity: 1;
+        }
+        .condition-search-input {
+            border: none;
+            outline: none;
+            flex: 1;
+            min-width: 120px;
+            font-size: 14px;
+            background: transparent;
+            padding: 4px 0;
+        }
+        .condition-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+        }
+        .condition-option {
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .condition-option:hover {
+            background: #f0f0ff;
+        }
+        .condition-option.selected {
+            background: #e8e0ff;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -323,7 +402,7 @@
     <div sec:authorize="hasAnyRole('ADMIN','LEAD')">
 
         <!-- Create Task -->
-        <div class="card p-4">
+        <div class="card p-4" style="overflow: visible; transform: none !important;">
             <h4><i class="fas fa-plus-circle"></i>Create Task</h4>
             <form method="post" th:action="@{/reports/tasks/create}">
                 <div class="row g-3">
@@ -340,7 +419,14 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-600 mb-2">Condition</label>
-                        <input class="form-control" name="condition" placeholder="Enter condition" required>
+                        <div class="condition-multiselect" id="conditionMultiselect">
+                            <div class="condition-selected-tags" id="conditionTags" onclick="document.getElementById('conditionSearchInput').focus();">
+                                <input type="text" id="conditionSearchInput" class="condition-search-input" placeholder="Select conditions..." onfocus="showConditionDropdown()" oninput="filterConditions()">
+                            </div>
+                            <div class="condition-dropdown" id="conditionDropdown" style="display:none;">
+                            </div>
+                            <input type="hidden" name="condition" id="conditionHiddenInput" required>
+                        </div>
                     </div>
                     <div class="col-md-3 d-flex align-items-end">
                         <button class="btn btn-primary w-100" type="submit"><i class="fas fa-check-circle me-2"></i>Add Task</button>
@@ -359,6 +445,7 @@
                         <select name="taskId" class="form-select" required>
                             <option value="">-- Choose a task --</option>
                             <option th:each="t : ${tasks}"
+                                    th:if="${t != null}"
                                     th:value="${t.id}"
                                     th:text="${t.id + ' - ' + t.country + ' | ' + t.condition + ' | ' + t.status}">
                             </option>
@@ -401,111 +488,74 @@
             </form>
         </div>
 
-        <!-- Active/All Task List -->
+        <!-- Active/All Task List (Collapsible) -->
         <div class="card p-4">
-            <h4><i class="fas fa-list-check"></i>Active Task List</h4>
-            <div style="overflow-x: auto;">
-                <table class="table table-bordered table-striped">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Country</th>
-                        <th>State</th>
-                        <th>Condition</th>
-                        <th>Status</th>
-                        <th>Assigned To</th>
-                        <th>Assigned At</th>
-                        <th>Modified At</th>
-                        <th>End At</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:if="${#lists.isEmpty(tasks)}">
-                        <td colspan="7" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No active tasks found</td>
-                    </tr>
-                    <tr th:each="t : ${tasks}">
-                        <td th:text="${t.id}" style="font-weight: 600;"></td>
-                        <td th:text="${t.country}"></td>
-                        <td th:text="${#objects.nullSafe(t.state, '')}"></td>
-                        <td th:text="${t.condition}"></td>
-                        <td>
-                            <span class="badge badge-primary" th:if="${t.status.name() == 'NEW'}"><i class="fas fa-hourglass-start me-1"></i>NEW</span>
-                            <span class="badge badge-success" th:if="${t.status.name() == 'ASSIGNED'}"><i class="fas fa-check me-1"></i>ASSIGNED</span>
-                            <span class="badge badge-warning" th:if="${t.status.name() == 'IN_PROGRESS'}"><i class="fas fa-spinner me-1"></i>IN PROGRESS</span>
-                        </td>
-                        <td th:text="${t.assignedTo != null ? t.assignedTo.fullName : 'Not Assigned'}"></td>
-                        <td th:text="${t.assignedAt != null ? #temporals.format(t.assignedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
-                        <td th:text="${t.modifiedAt != null ? #temporals.format(t.modifiedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
-                        <td th:text="${t.endAt != null ? #temporals.format(t.endAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
-                        <td>
-                            <form method="post" th:action="@{/reports/tasks/reassign}" class="d-flex gap-2 align-items-center mb-2">
-                                <input type="hidden" name="taskId" th:value="${t.id}" />
-                                <select name="processorUserId" class="form-select form-select-sm" style="min-width: 220px;" required>
-                                    <option value="">Select processor</option>
-                                    <option th:each="p : ${processors}"
-                                            th:value="${p.id}"
-                                            th:selected="${t.assignedTo != null and t.assignedTo.id == p.id}"
-                                            th:text="${p.fullName}"></option>
-                                </select>
-                                <button class="btn btn-sm btn-success" type="submit">Re-Assign</button>
-                            </form>
-                            <form method="post" th:action="@{/reports/tasks/cancel}" style="display:inline-block;">
-                                <input type="hidden" name="taskId" th:value="${t.id}" />
-                                <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-list-check"></i>Active Task List</h4>
+                <button class="btn btn-sm btn-outline-primary" id="toggleActiveBtn" onclick="toggleActiveTaskList()">
+                    <i class="fas fa-eye me-1"></i>Show
+                </button>
+            </div>
+            <div id="activeTaskListContainer" style="display:none; margin-top:15px;">
+                <!-- Search & Filter Bar -->
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <input type="text" id="activeSearch" class="form-control form-control-sm" placeholder="Search by country, state, condition..." oninput="renderActiveTable()">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="activeStatusFilter" class="form-select form-select-sm" onchange="renderActiveTable()">
+                            <option value="">All Statuses</option>
+                            <option value="NEW">New</option>
+                            <option value="ASSIGNED">Assigned</option>
+                            <option value="IN_PROGRESS">In Progress</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="activePageSize" class="form-select form-select-sm" onchange="renderActiveTable()">
+                            <option value="5">5 per page</option>
+                            <option value="10" selected>10 per page</option>
+                            <option value="25">25 per page</option>
+                            <option value="50">50 per page</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="activeTaskListLoading" class="text-center text-muted py-3" style="display:none;">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Loading active tasks...
+                </div>
+                <div id="activeTaskActionMessage" style="display:none;" class="alert py-2 px-3 mb-3"></div>
+                <div id="activeTaskListContent" style="overflow-x: auto;"></div>
+                <div id="activeTaskPagination" class="d-flex justify-content-between align-items-center mt-2"></div>
             </div>
         </div>
 
-        <!-- Completed Task List (admin can reopen) -->
+        <!-- Completed Task List (Collapsible) -->
         <div class="card p-4">
-            <h4><i class="fas fa-clipboard-check"></i>Completed Tasks</h4>
-            <div style="overflow-x: auto;">
-                <table class="table table-bordered table-striped">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Country</th>
-                        <th>State</th>
-                        <th>Condition</th>
-                        <th>Status</th>
-                        <th>Assigned To</th>
-                        <th>Assigned At</th>
-                        <th>Modified At</th>
-                        <th>End At</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:if="${#lists.isEmpty(completedTasks)}">
-                        <td colspan="10" class="text-center text-muted"><i class="fas fa-inbox me-2"></i>No completed tasks found</td>
-                    </tr>
-                    <tr th:each="t : ${completedTasks}">
-                        <td th:text="${t.id}" style="font-weight: 600;"></td>
-                        <td th:text="${t.country}"></td>
-                        <td th:text="${#objects.nullSafe(t.state, '')}"></td>
-                        <td th:text="${t.condition}"></td>
-                        <td>
-                            <span class="badge badge-secondary"><i class="fas fa-check-double me-1"></i>FINISHED</span>
-                        </td>
-                        <td th:text="${t.assignedTo != null ? t.assignedTo.fullName : 'Not Assigned'}"></td>
-                        <td th:text="${t.assignedAt != null ? #temporals.format(t.assignedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
-                        <td th:text="${t.modifiedAt != null ? #temporals.format(t.modifiedAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
-                        <td th:text="${t.endAt != null ? #temporals.format(t.endAt,'dd-MMM-yyyy HH:mm') : '-'}"></td>
-                        <td>
-                            <form method="post" th:action="@{/reports/tasks/reopen}" style="display:inline-block;"
-                                  onsubmit="return confirm('Reopen this completed task?');">
-                                <input type="hidden" name="taskId" th:value="${t.id}" />
-                                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="fas fa-undo me-1"></i>Reopen</button>
-                            </form>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-clipboard-check"></i>Completed Tasks</h4>
+                <button class="btn btn-sm btn-outline-primary" id="toggleCompletedBtn" onclick="toggleCompletedTaskList()">
+                    <i class="fas fa-eye me-1"></i>Show
+                </button>
+            </div>
+            <div id="completedTaskListContainer" style="display:none; margin-top:15px;">
+                <!-- Search & Filter Bar -->
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <input type="text" id="completedSearch" class="form-control form-control-sm" placeholder="Search by country, state, condition..." oninput="renderCompletedTable()">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="completedPageSize" class="form-select form-select-sm" onchange="renderCompletedTable()">
+                            <option value="5">5 per page</option>
+                            <option value="10" selected>10 per page</option>
+                            <option value="25">25 per page</option>
+                            <option value="50">50 per page</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="completedTaskListLoading" class="text-center text-muted py-3" style="display:none;">
+                    <i class="fas fa-spinner fa-spin me-2"></i>Loading completed tasks...
+                </div>
+                <div id="completedTaskListContent" style="overflow-x: auto;"></div>
+                <div id="completedTaskPagination" class="d-flex justify-content-between align-items-center mt-2"></div>
             </div>
         </div>
 
@@ -619,6 +669,499 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script th:inline="javascript">
+    // Get selected processor filter (if any)
+    const selectedProcessorId = /*[[${selectedProcessorId}]]*/ null;
+
+    // Processors list for re-assign dropdown
+    const processors = /*[[${processors}]]*/ [];
+
+    // Data stores
+    let activeTasksData = [];
+    let completedTasksData = [];
+    let activePage = 1;
+    let completedPage = 1;
+    let activeSortCol = 'id';
+    let activeSortDir = 'asc';
+    let completedSortCol = 'id';
+    let completedSortDir = 'asc';
+
+    function getProcessorParam() {
+        return selectedProcessorId ? '?processorId=' + selectedProcessorId : '';
+    }
+
+    function formatDateTime(isoStr) {
+        if (!isoStr) return '-';
+        const d = new Date(isoStr);
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const day = String(d.getDate()).padStart(2, '0');
+        const mon = months[d.getMonth()];
+        const year = d.getFullYear();
+        const hrs = String(d.getHours()).padStart(2, '0');
+        const mins = String(d.getMinutes()).padStart(2, '0');
+        return `${day}-${mon}-${year} ${hrs}:${mins}`;
+    }
+
+    function getStatusBadge(status) {
+        if (status === 'NEW') return '<span class="badge badge-primary"><i class="fas fa-hourglass-start me-1"></i>NEW</span>';
+        if (status === 'ASSIGNED') return '<span class="badge badge-success"><i class="fas fa-check me-1"></i>ASSIGNED</span>';
+        if (status === 'IN_PROGRESS') return '<span class="badge badge-warning"><i class="fas fa-spinner me-1"></i>IN PROGRESS</span>';
+        if (status === 'FINISHED') return '<span class="badge" style="background:linear-gradient(135deg,#11998e 0%,#38ef7d 100%);color:white;"><i class="fas fa-check-double me-1"></i>FINISHED</span>';
+        return status;
+    }
+
+    function buildProcessorOptions(selectedId) {
+        let options = '<option value="">Select processor</option>';
+        processors.forEach(p => {
+            const selected = (selectedId && selectedId === p.id) ? 'selected' : '';
+            options += `<option value="${p.id}" ${selected}>${p.fullName}</option>`;
+        });
+        return options;
+    }
+
+    // --- Sort helper ---
+    function sortData(data, col, dir) {
+        return [...data].sort((a, b) => {
+            let valA = a[col] || '';
+            let valB = b[col] || '';
+            if (col === 'id') { valA = Number(valA); valB = Number(valB); }
+            else { valA = String(valA).toLowerCase(); valB = String(valB).toLowerCase(); }
+            if (valA < valB) return dir === 'asc' ? -1 : 1;
+            if (valA > valB) return dir === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }
+
+    // --- Filter helper ---
+    function filterData(data, searchTerm, statusFilter) {
+        let filtered = data;
+        if (statusFilter) {
+            filtered = filtered.filter(t => t.status === statusFilter);
+        }
+        if (searchTerm) {
+            const term = searchTerm.toLowerCase();
+            filtered = filtered.filter(t =>
+                (t.country || '').toLowerCase().includes(term) ||
+                (t.state || '').toLowerCase().includes(term) ||
+                (t.condition || '').toLowerCase().includes(term) ||
+                (t.assignedTo || '').toLowerCase().includes(term) ||
+                String(t.id).includes(term)
+            );
+        }
+        return filtered;
+    }
+
+    // --- Pagination helper ---
+    function buildPagination(totalItems, currentPage, pageSize, onPageClick) {
+        const totalPages = Math.ceil(totalItems / pageSize);
+        if (totalPages <= 1) return `<span class="text-muted small">${totalItems} record(s)</span><span></span>`;
+        let html = `<span class="text-muted small">Showing ${((currentPage-1)*pageSize)+1}-${Math.min(currentPage*pageSize, totalItems)} of ${totalItems}</span>`;
+        html += '<nav><ul class="pagination pagination-sm mb-0">';
+        html += `<li class="page-item ${currentPage===1?'disabled':''}"><a class="page-link" href="#" onclick="${onPageClick}(${currentPage-1});return false;">&laquo;</a></li>`;
+        for (let i = 1; i <= totalPages; i++) {
+            if (totalPages > 7 && i > 2 && i < totalPages - 1 && Math.abs(i - currentPage) > 1) {
+                if (i === 3 || i === totalPages - 2) html += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                continue;
+            }
+            html += `<li class="page-item ${i===currentPage?'active':''}"><a class="page-link" href="#" onclick="${onPageClick}(${i});return false;">${i}</a></li>`;
+        }
+        html += `<li class="page-item ${currentPage===totalPages?'disabled':''}"><a class="page-link" href="#" onclick="${onPageClick}(${currentPage+1});return false;">&raquo;</a></li>`;
+        html += '</ul></nav>';
+        return html;
+    }
+
+    // --- Sort header helper ---
+    function sortHeader(label, col, currentCol, currentDir, clickFn) {
+        let icon = '<i class="fas fa-sort ms-1 text-muted"></i>';
+        if (col === currentCol) {
+            icon = currentDir === 'asc' ? '<i class="fas fa-sort-up ms-1"></i>' : '<i class="fas fa-sort-down ms-1"></i>';
+        }
+        return `<th style="cursor:pointer;white-space:nowrap;" onclick="${clickFn}('${col}')">${label}${icon}</th>`;
+    }
+
+    // ====== ACTIVE TASKS ======
+    function toggleActiveTaskList() {
+        const container = document.getElementById('activeTaskListContainer');
+        const btn = document.getElementById('toggleActiveBtn');
+        if (container.style.display === 'none') {
+            container.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-eye-slash me-1"></i>Hide';
+            loadActiveTasks();
+        } else {
+            container.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-eye me-1"></i>Show';
+        }
+    }
+
+    function loadActiveTasks() {
+        const loading = document.getElementById('activeTaskListLoading');
+        const content = document.getElementById('activeTaskListContent');
+        loading.style.display = 'block';
+        content.innerHTML = '';
+        document.getElementById('activeTaskPagination').innerHTML = '';
+
+        return fetch('/reports/api/tasks/active' + getProcessorParam())
+            .then(res => res.json())
+            .then(tasks => {
+                loading.style.display = 'none';
+                activeTasksData = tasks;
+                activePage = 1;
+                renderActiveTable();
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                content.innerHTML = '<div class="text-center text-danger py-3"><i class="fas fa-exclamation-triangle me-2"></i>Failed to load tasks</div>';
+            });
+    }
+
+    function setActiveTaskActionMessage(message, isError) {
+        const actionMessage = document.getElementById('activeTaskActionMessage');
+        if (!actionMessage) return;
+        actionMessage.className = isError ? 'alert alert-danger py-2 px-3 mb-3' : 'alert alert-success py-2 px-3 mb-3';
+        actionMessage.textContent = message;
+        actionMessage.style.display = 'block';
+    }
+
+    function postActiveTaskAction(url, params, successMessage) {
+        return fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            },
+            body: new URLSearchParams(params).toString()
+        })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('Request failed');
+                }
+                return res.text();
+            })
+            .then(() => {
+                setActiveTaskActionMessage(successMessage, false);
+                return loadActiveTasks();
+            })
+            .catch(() => {
+                setActiveTaskActionMessage('Unable to update task. Please try again.', true);
+            });
+    }
+
+    function reassignActiveTask(taskId) {
+        const processorSelect = document.getElementById('reassignProcessor-' + taskId);
+        const processorUserId = processorSelect ? processorSelect.value : '';
+        if (!processorUserId) {
+            setActiveTaskActionMessage('Please select a processor before re-assigning.', true);
+            return;
+        }
+        postActiveTaskAction('/reports/tasks/reassign', {
+            taskId: String(taskId),
+            processorUserId: String(processorUserId)
+        }, 'Task reassigned successfully.');
+    }
+
+    function cancelActiveTask(taskId) {
+        postActiveTaskAction('/reports/tasks/cancel', {
+            taskId: String(taskId)
+        }, 'Task assignment cancelled.');
+    }
+
+    function deleteActiveTask(taskId) {
+        if (!confirm('Are you sure you want to delete this task?')) {
+            return;
+        }
+        postActiveTaskAction('/reports/tasks/delete', {
+            taskId: String(taskId)
+        }, 'Task deleted successfully.');
+    }
+
+    function renderActiveTable() {
+        const content = document.getElementById('activeTaskListContent');
+        const pagination = document.getElementById('activeTaskPagination');
+        const searchTerm = document.getElementById('activeSearch').value;
+        const statusFilter = document.getElementById('activeStatusFilter').value;
+        const pageSize = parseInt(document.getElementById('activePageSize').value);
+
+        let filtered = filterData(activeTasksData, searchTerm, statusFilter);
+        filtered = sortData(filtered, activeSortCol, activeSortDir);
+
+        const totalItems = filtered.length;
+        const totalPages = Math.ceil(totalItems / pageSize);
+        if (activePage > totalPages) activePage = Math.max(1, totalPages);
+        const start = (activePage - 1) * pageSize;
+        const pageData = filtered.slice(start, start + pageSize);
+
+        if (totalItems === 0) {
+            content.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-inbox me-2"></i>No active tasks found</div>';
+            pagination.innerHTML = '';
+            return;
+        }
+
+        let html = `<table class="table table-bordered table-striped"><thead><tr>
+            ${sortHeader('ID','id',activeSortCol,activeSortDir,'sortActive')}
+            ${sortHeader('Country','country',activeSortCol,activeSortDir,'sortActive')}
+            ${sortHeader('State','state',activeSortCol,activeSortDir,'sortActive')}
+            ${sortHeader('Condition','condition',activeSortCol,activeSortDir,'sortActive')}
+            ${sortHeader('Status','status',activeSortCol,activeSortDir,'sortActive')}
+            ${sortHeader('Assigned To','assignedTo',activeSortCol,activeSortDir,'sortActive')}
+            <th style="white-space:nowrap;">Assigned At</th><th style="white-space:nowrap;">Modified At</th><th style="white-space:nowrap;">End At</th><th style="white-space:nowrap;">Actions</th>
+        </tr></thead><tbody>`;
+        pageData.forEach(t => {
+            html += `<tr>
+                <td style="font-weight:600;">${t.id}</td>
+                <td>${t.country || ''}</td>
+                <td>${t.state || ''}</td>
+                <td>${t.condition || ''}</td>
+                <td>${getStatusBadge(t.status)}</td>
+                <td>${t.assignedTo || 'Not Assigned'}</td>
+                <td>${formatDateTime(t.assignedAt)}</td>
+                <td>${formatDateTime(t.modifiedAt)}</td>
+                <td>${formatDateTime(t.endAt)}</td>
+                <td>
+                    <div class="d-flex gap-2 align-items-center mb-2">
+                        <select id="reassignProcessor-${t.id}" class="form-select form-select-sm" style="min-width:220px;" required>
+                            ${buildProcessorOptions(t.assignedToId)}
+                        </select>
+                        <button class="btn btn-sm btn-success" type="button" onclick="reassignActiveTask(${t.id})">Re-Assign</button>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" type="button" onclick="cancelActiveTask(${t.id})">Cancel</button>
+                    <button class="btn btn-sm btn-outline-dark" type="button" style="margin-left:4px;" onclick="deleteActiveTask(${t.id})"><i class="fas fa-trash me-1"></i>Delete</button>
+                </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+        pagination.innerHTML = buildPagination(totalItems, activePage, pageSize, 'goActivePage');
+    }
+
+    function sortActive(col) {
+        if (activeSortCol === col) { activeSortDir = activeSortDir === 'asc' ? 'desc' : 'asc'; }
+        else { activeSortCol = col; activeSortDir = 'asc'; }
+        renderActiveTable();
+    }
+    function goActivePage(p) { activePage = p; renderActiveTable(); }
+
+    // ====== COMPLETED TASKS ======
+    function toggleCompletedTaskList() {
+        const container = document.getElementById('completedTaskListContainer');
+        const btn = document.getElementById('toggleCompletedBtn');
+        if (container.style.display === 'none') {
+            container.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-eye-slash me-1"></i>Hide';
+            loadCompletedTasks();
+        } else {
+            container.style.display = 'none';
+            btn.innerHTML = '<i class="fas fa-eye me-1"></i>Show';
+        }
+    }
+
+    function loadCompletedTasks() {
+        const loading = document.getElementById('completedTaskListLoading');
+        const content = document.getElementById('completedTaskListContent');
+        loading.style.display = 'block';
+        content.innerHTML = '';
+        document.getElementById('completedTaskPagination').innerHTML = '';
+
+        fetch('/reports/api/tasks/completed' + getProcessorParam())
+            .then(res => res.json())
+            .then(tasks => {
+                loading.style.display = 'none';
+                completedTasksData = tasks;
+                completedPage = 1;
+                renderCompletedTable();
+            })
+            .catch(err => {
+                loading.style.display = 'none';
+                content.innerHTML = '<div class="text-center text-danger py-3"><i class="fas fa-exclamation-triangle me-2"></i>Failed to load tasks</div>';
+            });
+    }
+
+    function renderCompletedTable() {
+        const content = document.getElementById('completedTaskListContent');
+        const pagination = document.getElementById('completedTaskPagination');
+        const searchTerm = document.getElementById('completedSearch').value;
+        const pageSize = parseInt(document.getElementById('completedPageSize').value);
+
+        let filtered = filterData(completedTasksData, searchTerm, '');
+        filtered = sortData(filtered, completedSortCol, completedSortDir);
+
+        const totalItems = filtered.length;
+        const totalPages = Math.ceil(totalItems / pageSize);
+        if (completedPage > totalPages) completedPage = Math.max(1, totalPages);
+        const start = (completedPage - 1) * pageSize;
+        const pageData = filtered.slice(start, start + pageSize);
+
+        if (totalItems === 0) {
+            content.innerHTML = '<div class="text-center text-muted py-3"><i class="fas fa-inbox me-2"></i>No completed tasks found</div>';
+            pagination.innerHTML = '';
+            return;
+        }
+
+        let html = `<table class="table table-bordered table-striped"><thead><tr>
+            ${sortHeader('ID','id',completedSortCol,completedSortDir,'sortCompleted')}
+            ${sortHeader('Country','country',completedSortCol,completedSortDir,'sortCompleted')}
+            ${sortHeader('State','state',completedSortCol,completedSortDir,'sortCompleted')}
+            ${sortHeader('Condition','condition',completedSortCol,completedSortDir,'sortCompleted')}
+            <th>Status</th>
+            ${sortHeader('Assigned To','assignedTo',completedSortCol,completedSortDir,'sortCompleted')}
+            <th style="white-space:nowrap;">Assigned At</th><th style="white-space:nowrap;">Modified At</th><th style="white-space:nowrap;">End At</th><th style="white-space:nowrap;">Actions</th>
+        </tr></thead><tbody>`;
+        pageData.forEach(t => {
+            html += `<tr>
+                <td style="font-weight:600;">${t.id}</td>
+                <td>${t.country || ''}</td>
+                <td>${t.state || ''}</td>
+                <td>${t.condition || ''}</td>
+                <td>${getStatusBadge(t.status)}</td>
+                <td>${t.assignedTo || 'Not Assigned'}</td>
+                <td>${formatDateTime(t.assignedAt)}</td>
+                <td>${formatDateTime(t.modifiedAt)}</td>
+                <td>${formatDateTime(t.endAt)}</td>
+                <td>
+                    <form method="post" action="/reports/tasks/reopen" style="display:inline-block;">
+                        <input type="hidden" name="taskId" value="${t.id}" />
+                        <button class="btn btn-sm btn-danger" type="submit"><i class="fas fa-redo me-1"></i>Reopen</button>
+                    </form>
+                </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+        pagination.innerHTML = buildPagination(totalItems, completedPage, pageSize, 'goCompletedPage');
+    }
+
+    function sortCompleted(col) {
+        if (completedSortCol === col) { completedSortDir = completedSortDir === 'asc' ? 'desc' : 'asc'; }
+        else { completedSortCol = col; completedSortDir = 'asc'; }
+        renderCompletedTable();
+    }
+    function goCompletedPage(p) { completedPage = p; renderCompletedTable(); }
+
+    // ====== MULTI-SELECT CONDITION DROPDOWN ======
+    const conditionsList = [
+        'Oncology','Hematology','Cardiovascular','Neurology','Psychiatry / Mental Health',
+        'Immunology','Autoimmune','Rare Diseases','Infectious Diseases','Vaccines',
+        'Respiratory / Pulmonary','Endocrinology & Metabolism','Renal / Nephrology',
+        'Gastroenterology','Hepatology','Dermatology','Ophthalmology','Rheumatology',
+        'Urology','Reproductive Health / Women\'s Health','Men\'s Health','Pediatrics',
+        'Geriatrics','Pain / Analgesia','Anesthesiology','Allergy','Addiction / Substance Use',
+        'Dental / Oral Health','Musculoskeletal / Orthopedics','Genetic Diseases / Gene Therapy',
+        'Cell & Gene Therapy','Inflammation','Metabolic Bone Disease','Medical Imaging / Diagnostics',
+        'Pharmacology / Toxicology','Nutrition','Traditional / Alternative Medicine','Virology',
+        'Microbiome','Healthy Volunteers / Phase I','Other'
+    ];
+
+    let selectedConditions = [];
+
+    function showConditionDropdown() {
+        const dropdown = document.getElementById('conditionDropdown');
+        dropdown.style.display = 'block';
+        renderConditionOptions();
+    }
+
+    function hideConditionDropdown() {
+        setTimeout(() => {
+            document.getElementById('conditionDropdown').style.display = 'none';
+        }, 200);
+    }
+
+    function filterConditions() {
+        renderConditionOptions();
+    }
+
+    function renderConditionOptions() {
+        const dropdown = document.getElementById('conditionDropdown');
+        const searchTerm = document.getElementById('conditionSearchInput').value.toLowerCase();
+        let filtered = conditionsList.filter(c => c.toLowerCase().includes(searchTerm));
+
+        if (filtered.length === 0) {
+            dropdown.innerHTML = '<div class="condition-option text-muted">No matches found</div>';
+            return;
+        }
+
+        let html = '<div style="display:flex; gap:8px; padding:6px 14px; border-bottom:1px solid #eee;">' +
+            '<a href="#" onmousedown="event.preventDefault();selectAllConditions();" style="font-size:12px; font-weight:600; color:#667eea; text-decoration:none; cursor:pointer;">Select All</a>' +
+            '<a href="#" onmousedown="event.preventDefault();deselectAllConditions();" style="font-size:12px; font-weight:600; color:#f5576c; text-decoration:none; cursor:pointer;">Deselect All</a>' +
+            '</div>';
+        filtered.forEach(c => {
+            const isSelected = selectedConditions.includes(c);
+            html += `<div class="condition-option ${isSelected ? 'selected' : ''}" onmousedown="toggleCondition('${c.replace(/'/g, "\\'")}')">
+                ${isSelected ? '<i class="fas fa-check-circle me-2" style="color:#667eea;"></i>' : '<i class="far fa-circle me-2" style="color:#ccc;"></i>'}
+                ${c}
+            </div>`;
+        });
+        dropdown.innerHTML = html;
+    }
+
+    function selectAllConditions() {
+        selectedConditions = [...conditionsList];
+        updateConditionTags();
+        renderConditionOptions();
+    }
+
+    function deselectAllConditions() {
+        selectedConditions = [];
+        updateConditionTags();
+        renderConditionOptions();
+    }
+
+    function toggleCondition(condition) {
+        const idx = selectedConditions.indexOf(condition);
+        if (idx > -1) {
+            selectedConditions.splice(idx, 1);
+        } else {
+            selectedConditions.push(condition);
+        }
+        updateConditionTags();
+        renderConditionOptions();
+    }
+
+    function removeCondition(condition) {
+        const idx = selectedConditions.indexOf(condition);
+        if (idx > -1) {
+            selectedConditions.splice(idx, 1);
+        }
+        updateConditionTags();
+        renderConditionOptions();
+    }
+
+    function updateConditionTags() {
+        const tagsContainer = document.getElementById('conditionTags');
+        const searchInput = document.getElementById('conditionSearchInput');
+        const hiddenInput = document.getElementById('conditionHiddenInput');
+
+        // Remove existing tags (keep the search input)
+        const existingTags = tagsContainer.querySelectorAll('.condition-tag');
+        existingTags.forEach(tag => tag.remove());
+
+        // Add tags before search input
+        selectedConditions.forEach(c => {
+            const tag = document.createElement('span');
+            tag.className = 'condition-tag';
+            tag.innerHTML = `${c}<span class="remove-tag" onclick="event.stopPropagation();removeCondition('${c.replace(/'/g, "\\'")}');">&times;</span>`;
+            tagsContainer.insertBefore(tag, searchInput);
+        });
+
+        // Update hidden input value (comma-separated)
+        hiddenInput.value = selectedConditions.join(', ');
+
+        // Update placeholder
+        searchInput.placeholder = selectedConditions.length > 0 ? '' : 'Select conditions...';
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+        const multiselect = document.getElementById('conditionMultiselect');
+        if (multiselect && !multiselect.contains(e.target)) {
+            document.getElementById('conditionDropdown').style.display = 'none';
+            document.getElementById('conditionSearchInput').value = '';
+        }
+    });
+
+    // Initialize the dropdown options on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        renderConditionOptions();
+    });
+</script>
 
 </body>
 </html>

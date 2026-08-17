@@ -85,6 +85,15 @@ public class TaskServiceImpl implements TaskService {
         return taskRepo.save(t);
     }
 
+    @Override
+    public void delete(Long taskId) {
+        Task t = taskRepo.findById(taskId).orElseThrow();
+        if (t.getStatus() == TaskStatus.IN_PROGRESS || t.getStatus() == TaskStatus.FINISHED) {
+            throw new RuntimeException("Cannot delete a task that is in progress or completed");
+        }
+        taskRepo.delete(t);
+    }
+
     public List<Task> all() {
         return taskRepo.findAll();
     }

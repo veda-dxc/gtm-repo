@@ -18,6 +18,7 @@ public interface TaskService {
     Task start(Long taskId, Long userId);
     Task complete(Long taskId);
     Task reopen(Long taskId);
+    void delete(Long taskId);
     List<Task> findByAssignedUserEmail(String email);
     List<Task> findAllActive();
 }

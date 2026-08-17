@@ -12,6 +12,11 @@
         .card { border: none; border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,0.08); }
         .section-title { font-size: 16px; font-weight: 700; margin: 14px 0 10px; }
         .contact-row { border: 1px solid #e1e7f0; border-radius: 10px; padding: 12px; background: #fbfcff; margin-bottom: 10px; }
+        .task-meta {
+            margin-top: 6px;
+            font-size: 14px;
+            color: #5f6b7a;
+        }
     </style>
 </head>
 <body>
@@ -19,7 +24,16 @@
 
 <div class="main-content">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0"><i class="fas fa-briefcase me-2 text-primary"></i>Pharma Prospect Research Brief</h3>
+        <div>
+            <h3 class="mb-0"><i class="fas fa-briefcase me-2 text-primary"></i>Pharma Prospect Research Brief</h3>
+            <div class="task-meta">
+                <strong>Country:</strong> <span th:text="${task != null && task.country != null ? task.country : '-'}"></span>
+                <span class="mx-2">|</span>
+                <strong>State:</strong> <span th:text="${task != null && task.state != null ? task.state : '-'}"></span>
+                <span class="mx-2">|</span>
+                <strong>Condition:</strong> <span th:text="${task != null && task.condition != null ? task.condition : '-'}"></span>
+            </div>
+        </div>
         <span id="taskStatusBadge" class="badge bg-success ms-2" style="display:none;"></span>
         <button id="completeBtn" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmCompleteModal"
                 th:disabled="${!editable}">
@@ -108,13 +122,37 @@
             <div id="contactsContainer">
                 <div class="contact-row">
                     <div class="row g-2 align-items-end">
-                        <div class="col-md-3">
-                            <label class="form-label">Name</label>
-                            <input class="form-control contact-name" placeholder="Contact name">
+                        <div class="col-md-2">
+                            <label class="form-label">Designation *</label>
+                            <select class="form-control contact-designation" required>
+                                <option value="">--Select--</option>
+                                <option value="CEO">CEO</option>
+                                <option value="CFO">CFO</option>
+                                <option value="CTO">CTO</option>
+                                <option value="COO">COO</option>
+                                <option value="CMO">CMO</option>
+                                <option value="VP">VP</option>
+                                <option value="Director">Director</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Lead">Lead</option>
+                                <option value="Analyst">Analyst</option>
+                                <option value="Consultant">Consultant</option>
+                                <option value="Researcher">Researcher</option>
+                                <option value="Scientist">Scientist</option>
+                                <option value="Engineer">Engineer</option>
+                                <option value="Coordinator">Coordinator</option>
+                                <option value="Specialist">Specialist</option>
+                                <option value="Associate">Associate</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Name *</label>
+                            <input class="form-control contact-name" placeholder="Contact name" required>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Email</label>
-                            <input type="email" class="form-control contact-email" placeholder="Email ID"
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control contact-email" placeholder="Email ID" required
                                    th:value="${lastEntry != null ? lastEntry.emailId : ''}">
                         </div>
                         <div class="col-md-2">
@@ -122,7 +160,7 @@
                             <input class="form-control contact-phone" placeholder="Phone number"
                                    th:value="${lastEntry != null ? lastEntry.phoneNo : ''}">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label">LinkedIn</label>
                             <input class="form-control contact-linkedin" placeholder="LinkedIn ID / URL">
                         </div>
@@ -319,10 +357,11 @@
             }
             return contacts.map(function (c) {
                 const name = c.contactName ? '<strong>' + escapeHtml(c.contactName) + '</strong>' : '<strong>Contact</strong>';
+                const designation = c.designation ? '<div><i class="fas fa-user-tie me-1 text-secondary"></i>' + escapeHtml(c.designation) + '</div>' : '';
                 const email = c.emailId ? '<div><i class="fas fa-envelope me-1 text-primary"></i>' + escapeHtml(c.emailId) + '</div>' : '';
                 const phone = c.phoneNo ? '<div><i class="fas fa-phone me-1 text-success"></i>' + escapeHtml(c.phoneNo) + '</div>' : '';
                 const linkedIn = c.linkedInId ? '<div><i class="fab fa-linkedin me-1 text-info"></i>' + escapeHtml(c.linkedInId) + '</div>' : '';
-                return '<div class="mb-2">' + name + email + phone + linkedIn + '</div>';
+                return '<div class="mb-2">' + name + designation + email + phone + linkedIn + '</div>';
             }).join('');
         }
 
@@ -389,12 +428,19 @@
             row.className = 'contact-row';
             row.innerHTML =
                 '<div class="row g-2 align-items-end">' +
-                    '<div class="col-md-3"><label class="form-label">Name</label><input class="form-control contact-name" placeholder="Contact name"></div>' +
-                    '<div class="col-md-3"><label class="form-label">Email</label><input type="email" class="form-control contact-email" placeholder="Email ID"></div>' +
+                    '<div class="col-md-2"><label class="form-label">Designation *</label><select class="form-control contact-designation" required><option value="">--Select--</option><option value="CEO">CEO</option><option value="CFO">CFO</option><option value="CTO">CTO</option><option value="COO">COO</option><option value="CMO">CMO</option><option value="VP">VP</option><option value="Director">Director</option><option value="Manager">Manager</option><option value="Lead">Lead</option><option value="Analyst">Analyst</option><option value="Consultant">Consultant</option><option value="Researcher">Researcher</option><option value="Scientist">Scientist</option><option value="Engineer">Engineer</option><option value="Coordinator">Coordinator</option><option value="Specialist">Specialist</option><option value="Associate">Associate</option><option value="Other">Other</option></select></div>' +
+                    '<div class="col-md-2"><label class="form-label">Name *</label><input class="form-control contact-name" placeholder="Contact name" required></div>' +
+                    '<div class="col-md-3"><label class="form-label">Email *</label><input type="email" class="form-control contact-email" placeholder="Email ID" required></div>' +
                     '<div class="col-md-2"><label class="form-label">Phone</label><input class="form-control contact-phone" placeholder="Phone number"></div>' +
-                    '<div class="col-md-3"><label class="form-label">LinkedIn</label><input class="form-control contact-linkedin" placeholder="LinkedIn ID / URL"></div>' +
+                    '<div class="col-md-2"><label class="form-label">LinkedIn</label><input class="form-control contact-linkedin" placeholder="LinkedIn ID / URL"></div>' +
                     '<div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger remove-contact-btn"><i class="fas fa-trash"></i></button></div>' +
                 '</div>';
+            if (contact && contact.designation) {
+                const sel = row.querySelector('.contact-designation');
+                const opt = sel.querySelector('option[value="' + contact.designation + '"]');
+                if (opt) { opt.selected = true; }
+                else { sel.value = contact.designation; }
+            }
             row.querySelector('.contact-name').value = contact && contact.contactName ? contact.contactName : '';
             row.querySelector('.contact-email').value = contact && contact.emailId ? contact.emailId : '';
             row.querySelector('.contact-phone').value = contact && contact.phoneNo ? contact.phoneNo : '';
@@ -427,13 +473,14 @@
         function collectContacts() {
             return Array.from(document.querySelectorAll('#contactsContainer .contact-row')).map(function (row) {
                 return {
+                    designation: row.querySelector('.contact-designation').value.trim(),
                     contactName: row.querySelector('.contact-name').value.trim(),
                     emailId: row.querySelector('.contact-email').value.trim(),
                     phoneNo: row.querySelector('.contact-phone').value.trim(),
                     linkedInId: row.querySelector('.contact-linkedin').value.trim()
                 };
             }).filter(function (contact) {
-                return contact.contactName || contact.emailId || contact.phoneNo || contact.linkedInId;
+                return contact.designation || contact.contactName || contact.emailId || contact.phoneNo || contact.linkedInId;
             });
         }
         function isValidEmail(email) {
@@ -510,6 +557,21 @@ function validateContactEmails() {
                  toast('Please correct invalid email ID(s)', false);
                 return;
             }
+            // Validate mandatory contact fields: Designation, Name, Email
+            const contactRows = document.querySelectorAll('#contactsContainer .contact-row');
+            let contactValid = true;
+            contactRows.forEach(function(row) {
+                const designation = row.querySelector('.contact-designation').value.trim();
+                const name = row.querySelector('.contact-name').value.trim();
+                const email = row.querySelector('.contact-email').value.trim();
+                if (!designation || !name || !email) {
+                    contactValid = false;
+                }
+            });
+            if (!contactValid) {
+                toast('Please fill Designation, Name, and Email for all contacts', false);
+                return;
+            }
             fetch('/api/tasks/' + encodeURIComponent(taskId) + '/entries', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -552,12 +614,19 @@ function validateContactEmails() {
             const row = document.createElement('div');
             row.className = 'contact-row edit-contact-row';
             row.innerHTML = '<div class="row g-2 align-items-end">' +
-                '<div class="col-md-3"><label class="form-label">Name</label><input class="form-control edit-contact-name" placeholder="Contact name"></div>' +
-                '<div class="col-md-3"><label class="form-label">Email</label><input type="email" class="form-control edit-contact-email" placeholder="Email ID"></div>' +
+                '<div class="col-md-2"><label class="form-label">Designation *</label><select class="form-control edit-contact-designation" required><option value="">--Select--</option><option value="CEO">CEO</option><option value="CFO">CFO</option><option value="CTO">CTO</option><option value="COO">COO</option><option value="CMO">CMO</option><option value="VP">VP</option><option value="Director">Director</option><option value="Manager">Manager</option><option value="Lead">Lead</option><option value="Analyst">Analyst</option><option value="Consultant">Consultant</option><option value="Researcher">Researcher</option><option value="Scientist">Scientist</option><option value="Engineer">Engineer</option><option value="Coordinator">Coordinator</option><option value="Specialist">Specialist</option><option value="Associate">Associate</option><option value="Other">Other</option></select></div>' +
+                '<div class="col-md-2"><label class="form-label">Name *</label><input class="form-control edit-contact-name" placeholder="Contact name" required></div>' +
+                '<div class="col-md-3"><label class="form-label">Email *</label><input type="email" class="form-control edit-contact-email" placeholder="Email ID" required></div>' +
                 '<div class="col-md-2"><label class="form-label">Phone</label><input class="form-control edit-contact-phone" placeholder="Phone number"></div>' +
-                '<div class="col-md-3"><label class="form-label">LinkedIn</label><input class="form-control edit-contact-linkedin" placeholder="LinkedIn ID / URL"></div>' +
+                '<div class="col-md-2"><label class="form-label">LinkedIn</label><input class="form-control edit-contact-linkedin" placeholder="LinkedIn ID / URL"></div>' +
                 '<div class="col-md-1 d-grid"><button type="button" class="btn btn-outline-danger remove-edit-contact-btn"><i class="fas fa-trash"></i></button></div>' +
                 '</div>';
+            if (contact && contact.designation) {
+                const sel = row.querySelector('.edit-contact-designation');
+                const opt = sel.querySelector('option[value="' + contact.designation + '"]');
+                if (opt) { opt.selected = true; }
+                else { sel.value = contact.designation; }
+            }
             row.querySelector('.edit-contact-name').value = contact && contact.contactName ? contact.contactName : '';
             row.querySelector('.edit-contact-email').value = contact && contact.emailId ? contact.emailId : '';
             row.querySelector('.edit-contact-phone').value = contact && contact.phoneNo ? contact.phoneNo : '';
@@ -569,7 +638,7 @@ function validateContactEmails() {
         function addEditContactRow(contact){ const c=document.getElementById('editContactsContainer'); if(!c) return; c.appendChild(createEditContactRow(contact || {})); refreshEditContactRemoveButtons(); }
         function removeEditContactRow(row){ const c=document.getElementById('editContactsContainer'); if(c && c.querySelectorAll('.edit-contact-row').length > 1){ row.remove(); refreshEditContactRemoveButtons(); } }
         function resetEditContacts(contacts){ const c=document.getElementById('editContactsContainer'); if(!c) return; c.innerHTML=''; (contacts && contacts.length ? contacts : [{}]).forEach(function(contact){ addEditContactRow(contact); }); refreshEditContactRemoveButtons(); }
-        function collectEditContacts(){ return Array.from(document.querySelectorAll('#editContactsContainer .edit-contact-row')).map(function(row){ return { contactName: row.querySelector('.edit-contact-name').value.trim(), emailId: row.querySelector('.edit-contact-email').value.trim(), phoneNo: row.querySelector('.edit-contact-phone').value.trim(), linkedInId: row.querySelector('.edit-contact-linkedin').value.trim() }; }).filter(function(c){ return c.contactName || c.emailId || c.phoneNo || c.linkedInId; }); }
+        function collectEditContacts(){ return Array.from(document.querySelectorAll('#editContactsContainer .edit-contact-row')).map(function(row){ return { designation: row.querySelector('.edit-contact-designation').value.trim(), contactName: row.querySelector('.edit-contact-name').value.trim(), emailId: row.querySelector('.edit-contact-email').value.trim(), phoneNo: row.querySelector('.edit-contact-phone').value.trim(), linkedInId: row.querySelector('.edit-contact-linkedin').value.trim() }; }).filter(function(c){ return c.designation || c.contactName || c.emailId || c.phoneNo || c.linkedInId; }); }
         function openEdit(entry) {
             document.getElementById('editEntryId').value = entry.id;
             document.getElementById('editCompanyName').value = entry.companyName || '';
@@ -613,6 +682,21 @@ function validateContactEmails() {
         refreshContactRemoveButtons();
         document.getElementById('saveEditBtn').addEventListener('click', function () {
             const entryId = document.getElementById('editEntryId').value;
+            // Validate mandatory contact fields in edit modal
+            const editContactRows = document.querySelectorAll('#editContactsContainer .edit-contact-row');
+            let editContactValid = true;
+            editContactRows.forEach(function(row) {
+                const designation = row.querySelector('.edit-contact-designation').value.trim();
+                const name = row.querySelector('.edit-contact-name').value.trim();
+                const email = row.querySelector('.edit-contact-email').value.trim();
+                if (!designation || !name || !email) {
+                    editContactValid = false;
+                }
+            });
+            if (!editContactValid) {
+                toast('Please fill Designation, Name, and Email for all contacts', false);
+                return;
+            }
             const contacts = collectEditContacts();
             const firstContact = contacts.length > 0 ? contacts[0] : {};
             const payload = { companyName: document.getElementById('editCompanyName').value, companySize: document.getElementById('editCompanySize').value, therapeuticAreas: document.getElementById('editTherapeuticAreas').value, comments: document.getElementById('editComments').value, emailId: firstContact.emailId || '', phoneNo: firstContact.phoneNo || '', contacts: contacts };
@@ -629,8 +713,25 @@ function validateContactEmails() {
                 toast('Only the assigned processor can complete this task', false);
                 return;
             }
+            if (!allEntries || allEntries.length === 0) {
+                const modalBeforeValidation = bootstrap.Modal.getInstance(document.getElementById('confirmCompleteModal'));
+                if (modalBeforeValidation) modalBeforeValidation.hide();
+                toast('Add at least one entry in the Entry List before completing this task', false);
+                return;
+            }
             fetch('/api/tasks/complete?taskId=' + encodeURIComponent(taskId), {method: 'POST'})
-                .then(function (r) { if (!r.ok) throw new Error('Complete failed'); return r.json(); })
+                .then(function (r) {
+                    if (!r.ok) {
+                        return r.json()
+                            .then(function (errorBody) {
+                                throw new Error((errorBody && errorBody.message) ? errorBody.message : 'Complete failed');
+                            })
+                            .catch(function () {
+                                throw new Error('Complete failed');
+                            });
+                    }
+                    return r.json();
+                })
                 .then(function () {
                     const modal = bootstrap.Modal.getInstance(document.getElementById('confirmCompleteModal'));
                     if (modal) modal.hide();
@@ -640,7 +741,7 @@ function validateContactEmails() {
                     applyCompletedUiState();
                     renderRows();
                     toast('Task marked as completed', true);
-                }).catch(function () { toast('Failed to complete task', false); });
+                }).catch(function (err) { toast(err && err.message ? err.message : 'Failed to complete task', false); });
         });
 
         // Reopen handler (admins only)
@@ -668,6 +769,4 @@ function validateContactEmails() {
 
 </body>
 </html>
-
-
 
